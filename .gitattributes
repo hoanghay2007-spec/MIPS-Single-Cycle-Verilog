@@ -1,0 +1,6 @@
+﻿* text=auto
+*.v text eol=lf
+*.vh text eol=lf
+*.md text eol=lf
+*.mem text eol=lf
+*.txt text eol=lf

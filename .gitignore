@@ -1,0 +1,28 @@
+﻿# Simulator outputs
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+*.wlf
+*.vvp
+*.vpd
+*.log
+*.jou
+*.str
+transcript
+work/
+obj_dir/
+
+# Temporary/editor files
+*.tmp
+*.bak
+*.swp
+*~
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local backup folders
+MIPS_old_structure_backup_*/
