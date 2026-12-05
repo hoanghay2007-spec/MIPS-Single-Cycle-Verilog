@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 // Module: PC (Program Counter)
-// Người phụ trách: Chanh (Thành viên D)
 // Chức năng: Lưu trữ địa chỉ lệnh hiện tại (32-bit) và cập nhật sang next_pc
 //            tại cạnh lên xung clock; reset đồng bộ mức cao (synchronous active-high).
 module PC #(

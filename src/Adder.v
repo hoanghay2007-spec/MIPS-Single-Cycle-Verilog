@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 // Module: Adder
-// Người phụ trách: Chanh (Thành viên D)
 // Chức năng: Bộ cộng tổ hợp 32-bit dùng cho phép tính PC + 4
 //            và phép tính địa chỉ nhánh PC + 4 + (SignExt(Imm) << 2).
 module Adder #(

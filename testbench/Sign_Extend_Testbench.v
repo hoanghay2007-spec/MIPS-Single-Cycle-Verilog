@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 // Testbench: Sign_Extend_Testbench
-// Người phụ trách: Chanh (Thành viên D)
 // Mục tiêu: Kiểm thử mở rộng dấu từ 16-bit lên 32-bit với số dương, số 0,
 //           số âm và các giá trị biên bù 2.
 module Sign_Extend_Testbench;

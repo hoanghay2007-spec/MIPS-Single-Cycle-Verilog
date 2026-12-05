@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 // Testbench: PC_Testbench
-// Người phụ trách: Chanh (Thành viên D)
 // Mục tiêu: Kiểm thử module PC với reset đồng bộ mức cao, cập nhật tuần tự
 //           PC + 4, cập nhật địa chỉ nhánh và trường hợp biên 32-bit.
 module PC_Testbench;

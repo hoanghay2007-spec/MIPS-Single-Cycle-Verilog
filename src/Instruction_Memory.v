@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 // Module: Instruction_Memory
-// Người phụ trách: Chanh (Thành viên D)
 // Chức năng: Lưu trữ 256 lệnh (mỗi lệnh 32-bit) và đọc lệnh tổ hợp
 //            (combinational read) theo địa chỉ byte từ PC.
 // Quy ước an toàn:

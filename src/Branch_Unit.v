@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 // Module: Branch_Unit
-// Người phụ trách: Chanh (Thành viên D)
 // Chức năng: Quyết định rẽ nhánh BEQ và tính địa chỉ đích nhánh.
 // Quy ước thống nhất:
 //   - branch_taken  = branch & zero (dùng tín hiệu zero từ ALU, không tự so sánh thanh ghi).

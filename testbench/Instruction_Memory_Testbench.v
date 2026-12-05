@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 // Testbench: Instruction_Memory_Testbench
-// Người phụ trách: Chanh (Thành viên D)
 // Mục tiêu: Kiểm thử đọc tổ hợp 256 words x 32-bit, ánh xạ word address[9:2],
 //           ô nhớ cuối 0x000003FC, địa chỉ sai căn chỉnh và chống aliasing ngoài biên.
 module Instruction_Memory_Testbench;

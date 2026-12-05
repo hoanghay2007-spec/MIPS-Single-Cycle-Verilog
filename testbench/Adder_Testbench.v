@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 // Testbench: Adder_Testbench
-// Người phụ trách: Chanh (Thành viên D)
 // Mục tiêu: Kiểm thử bộ cộng 32-bit cho phép tính PC + 4, cộng offset nhánh
 //           dương/âm (bù 2) và trường hợp biên wraparound 32-bit.
 module Adder_Testbench;

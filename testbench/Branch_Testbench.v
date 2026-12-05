@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 // Testbench: Branch_Testbench
-// Người phụ trách: Chanh (Thành viên D)
 // Mục tiêu: Kiểm thử đủ 4 tổ hợp (branch, zero), địa chỉ nhánh tiến,
 //           địa chỉ nhánh lùi (offset âm) và giá trị biên offset 16-bit.
 module Branch_Testbench;
