@@ -22,11 +22,11 @@ IF, ID, EX, MEM và WB là năm giai đoạn logic khi xử lý lệnh. Tất c�
 
 ## 4. Xử lý rẽ nhánh
 
-`PC_plus4 = PC + 4`
+`pc_plus4 = PC + 4`
 
-`branch_target = PC_plus4 + (SignExt(imm) << 2)`
+`branch_target = pc_plus4 + (extended_immediate << 2)`
 
-`pc_src = Branch AND Zero`
+`branch_taken = branch AND zero`
 
 ## 5. Trách nhiệm tích hợp
 

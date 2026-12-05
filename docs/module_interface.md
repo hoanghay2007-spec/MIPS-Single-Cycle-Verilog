@@ -90,12 +90,12 @@ Tên, hướng và độ rộng các port dưới đây là bắt buộc. Thứ 
 module PC(
     input  wire        clk,
     input  wire        reset,
-    input  wire [31:0] pc_next,
-    output reg  [31:0] pc_current
+    input  wire [31:0] next_pc,
+    output reg  [31:0] pc_out
 );
 ```
 
-Synchronous active-high reset sets `pc_current` to zero. Otherwise, update to `pc_next` on `posedge clk`.
+Synchronous active-high reset sets `pc_out` to zero. Otherwise, update to `next_pc` on `posedge clk`.
 
 ### 5.2. Module Instruction_Memory
 
@@ -113,7 +113,7 @@ Combinational read. 256 words x 32-bit. Word index is `address[9:2]`. Initializa
 ```verilog
 module Sign_Extend(
     input  wire [15:0] immediate,
-    output wire [31:0] sign_extended
+    output wire [31:0] extended_immediate
 );
 ```
 
@@ -123,8 +123,8 @@ Sign-extend bit 15 into bits `[31:16]`.
 
 ```verilog
 module Adder(
-    input  wire [31:0] input_a,
-    input  wire [31:0] input_b,
+    input  wire [31:0] a,
+    input  wire [31:0] b,
     output wire [31:0] sum
 );
 ```
@@ -138,14 +138,14 @@ module Branch_Unit(
     input  wire        branch,
     input  wire        zero,
     input  wire [31:0] pc_plus4,
-    input  wire [31:0] sign_extended,
-    output wire        pc_src,
+    input  wire [31:0] extended_immediate,
+    output wire        branch_taken,
     output wire [31:0] branch_target
 );
 ```
 
-`pc_src = branch & zero`.
-`branch_target = pc_plus4 + (sign_extended << 2)`.
+`branch_taken = branch & zero`.
+`branch_target = pc_plus4 + (extended_immediate << 2)`.
 This module does not compare register operands.
 
 ### 5.6. Module Register_File
@@ -170,8 +170,8 @@ Two combinational read ports, one synchronous write port. Register zero always r
 
 ```verilog
 module ALU(
-    input  wire [31:0] operand_a,
-    input  wire [31:0] operand_b,
+    input  wire [31:0] a,
+    input  wire [31:0] b,
     input  wire [3:0]  alu_control,
     output reg  [31:0] alu_result,
     output wire        zero
@@ -231,7 +231,7 @@ module Data_Memory(
 module MIPS_Top(
     input  wire        clk,
     input  wire        reset,
-    output wire [31:0] pc_current,
+    output wire [31:0] pc_out,
     output wire [31:0] instruction
 );
 ```
@@ -241,8 +241,8 @@ Top-level integration only: instantiate and connect the modules. Do not duplicat
 ## 6. Quy tắc kết nối Datapath
 
 - R-type destination: `rd`; second ALU operand: register `rt`; writeback: ALU result.
-- LW effective address: `read_data1 + sign_extended`; writeback: Data Memory read data to `rt`.
-- SW effective address: `read_data1 + sign_extended`; store `read_data2`.
+- LW effective address: `read_data1 + extended_immediate`; writeback: Data Memory read data to `rt`.
+- SW effective address: `read_data1 + extended_immediate`; store `read_data2`.
 - BEQ ALU operands: `read_data1` and `read_data2`; ALU operation SUB.
 - Branch target uses `PC+4`, not current PC.
 - Branch decision is `branch AND zero`.
