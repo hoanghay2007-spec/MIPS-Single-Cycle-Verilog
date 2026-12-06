@@ -1,1 +1,3 @@
-﻿// Thêm mã lệnh 32-bit ở dạng thập lục phân, mỗi dòng một word.
+8C080000
+AC080004
+8C090004
