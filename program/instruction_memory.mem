@@ -1,1 +1,5 @@
-﻿// Thêm mã lệnh 32-bit ở dạng thập lục phân, mỗi dòng một word.
+012A4020
+8D280004
+AD280008
+11090002
+012A582A
