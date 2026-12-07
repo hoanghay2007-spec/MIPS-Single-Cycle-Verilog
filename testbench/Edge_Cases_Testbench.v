@@ -1,0 +1,109 @@
+`timescale 1ns/1ps
+module Edge_Cases_Testbench;
+    reg clk = 0;
+    always #5 clk = ~clk;
+
+    reg [31:0] a, b;
+    reg [3:0] alu_control;
+    wire [31:0] alu_result;
+    wire zero;
+    ALU alu_dut(.a(a), .b(b), .alu_control(alu_control),
+                .alu_result(alu_result), .zero(zero));
+
+    reg [1:0] alu_op;
+    reg [5:0] funct;
+    wire [3:0] decoded_alu_control;
+    ALU_Control alu_control_dut(.alu_op(alu_op), .funct(funct),
+                                .alu_control(decoded_alu_control));
+
+    reg [5:0] opcode;
+    wire reg_dst, alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch;
+    wire [1:0] decoded_alu_op;
+    Control_Unit control_dut(
+        .opcode(opcode), .reg_dst(reg_dst), .alu_src(alu_src),
+        .mem_to_reg(mem_to_reg), .reg_write(reg_write), .mem_read(mem_read),
+        .mem_write(mem_write), .branch(branch), .alu_op(decoded_alu_op)
+    );
+
+    reg mem_read_en = 0, mem_write_en = 0;
+    reg [31:0] address = 0, write_data = 0;
+    wire [31:0] read_data;
+    Data_Memory memory_dut(.clk(clk), .mem_read(mem_read_en),
+        .mem_write(mem_write_en), .address(address),
+        .write_data(write_data), .read_data(read_data));
+
+    reg reset = 0, reg_write_en = 0;
+    reg [4:0] read_reg1 = 0, read_reg2 = 0, write_reg = 0;
+    reg [31:0] reg_write_data = 0;
+    wire [31:0] read_data1, read_data2;
+    Register_File regfile_dut(.clk(clk), .reset(reset),
+        .reg_write(reg_write_en), .read_reg1(read_reg1),
+        .read_reg2(read_reg2), .write_reg(write_reg),
+        .write_data(reg_write_data), .read_data1(read_data1),
+        .read_data2(read_data2));
+
+    initial begin
+        // Signed SLT: verify both operand orderings across zero.
+        a = 32'hffffffff; b = 32'd1; alu_control = 4'b0100; #1;
+        if (alu_result !== 32'd1 || zero !== 1'b0)
+            $fatal(1, "SLT -1 < 1 failed");
+        a = 32'd1; b = 32'hffffffff; #1;
+        if (alu_result !== 32'd0 || zero !== 1'b1)
+            $fatal(1, "SLT 1 < -1 failed");
+
+        // Unsupported ALU function/op must select the safe default.
+        alu_op = 2'b10; funct = 6'b111111; #1;
+        if (decoded_alu_control !== 4'b1111)
+            $fatal(1, "Unsupported R-type funct decode failed");
+        alu_control = decoded_alu_control; #1;
+        if (alu_result !== 32'b0 || zero !== 1'b1)
+            $fatal(1, "Unsupported ALU control default failed");
+        alu_op = 2'b11; #1;
+        if (decoded_alu_control !== 4'b1111)
+            $fatal(1, "Unsupported ALUOp default failed");
+
+        // Unsupported opcode must disable every side effect.
+        opcode = 6'b111111; #1;
+        if ({reg_dst, alu_src, mem_to_reg, reg_write, mem_read,
+             mem_write, branch, decoded_alu_op} !== 9'b000000000)
+            $fatal(1, "Unsupported opcode did not produce safe controls");
+
+        // Memory: highest aligned word is valid; unaligned and >1KB are invalid.
+        @(negedge clk);
+        address = 32'd1020; write_data = 32'h12345678; mem_write_en = 1;
+        @(posedge clk); #1; mem_write_en = 0;
+        mem_read_en = 1; #1;
+        if (read_data !== 32'h12345678) $fatal(1, "Data memory last word failed");
+
+        address = 32'd2; #1;
+        if (read_data !== 32'b0) $fatal(1, "Unaligned read must return zero");
+        @(negedge clk);
+        write_data = 32'hdeadbeef; mem_write_en = 1;
+        @(posedge clk); #1; mem_write_en = 0;
+        address = 32'd0; #1;
+        if (read_data !== 32'b0) $fatal(1, "Unaligned write must be ignored");
+
+        address = 32'd1024; #1;
+        if (read_data !== 32'b0) $fatal(1, "Out-of-range read must return zero");
+        @(negedge clk);
+        mem_write_en = 1; write_data = 32'hcafebabe;
+        @(posedge clk); #1; mem_write_en = 0;
+        address = 32'd1020; #1;
+        if (read_data !== 32'h12345678)
+            $fatal(1, "Out-of-range write modified valid memory");
+
+        // Register-file reset and immutable $zero.
+        @(negedge clk); reset = 1;
+        @(posedge clk); #1; reset = 0;
+        @(negedge clk);
+        reg_write_en = 1; write_reg = 0; reg_write_data = 32'hffffffff;
+        @(posedge clk); #1; reg_write_en = 0;
+        read_reg1 = 0; #1;
+        if (read_data1 !== 32'b0) $fatal(1, "$zero write protection failed");
+        read_reg1 = 1; #1;
+        if (read_data1 !== 32'b0) $fatal(1, "Register reset failed");
+
+        $display("PASS: edge-case unit checks passed.");
+        $finish;
+    end
+endmodule
