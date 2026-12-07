@@ -16,6 +16,19 @@ module Edge_Cases_Testbench;
     ALU_Control alu_control_dut(.alu_op(alu_op), .funct(funct),
                                 .alu_control(decoded_alu_control));
 
+    reg [15:0] immediate;
+    wire [31:0] extended_immediate;
+    Sign_Extend sign_extend_dut(.immediate(immediate),
+                                .extended_immediate(extended_immediate));
+
+    reg branch_enable, zero_flag;
+    reg [31:0] pc_plus4, branch_offset;
+    wire branch_taken;
+    wire [31:0] branch_target;
+    Branch_Unit branch_dut(.branch(branch_enable), .zero(zero_flag),
+        .pc_plus4(pc_plus4), .extended_immediate(branch_offset),
+        .branch_taken(branch_taken), .branch_target(branch_target));
+
     reg [5:0] opcode;
     wire reg_dst, alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch;
     wire [1:0] decoded_alu_op;
@@ -60,6 +73,29 @@ module Edge_Cases_Testbench;
         a = 32'd1; b = 32'hffffffff; #1;
         if (alu_result !== 32'd0 || zero !== 1'b1)
             $fatal(1, "SLT 1 < -1 failed");
+
+        // Sign extension: positive, negative, and minimum signed immediate.
+        immediate = 16'h0001; #1;
+        if (extended_immediate !== 32'h00000001)
+            $fatal(1, "Positive immediate sign extension failed");
+        immediate = 16'hffff; #1;
+        if (extended_immediate !== 32'hffffffff)
+            $fatal(1, "Negative immediate sign extension failed");
+        immediate = 16'h8000; #1;
+        if (extended_immediate !== 32'hffff8000)
+            $fatal(1, "Minimum negative immediate sign extension failed");
+
+        // Branch control and signed negative branch displacement.
+        branch_enable = 1; zero_flag = 1;
+        pc_plus4 = 32'd100; branch_offset = 32'hfffffffc; #1;
+        if (branch_taken !== 1'b1 || branch_target !== 32'd84)
+            $fatal(1, "Taken branch with negative offset failed");
+        zero_flag = 0; #1;
+        if (branch_taken !== 1'b0)
+            $fatal(1, "Not-taken branch control failed");
+        branch_enable = 0; zero_flag = 1; #1;
+        if (branch_taken !== 1'b0)
+            $fatal(1, "Branch disabled control failed");
 
         // Unsupported ALU function/op must select the safe default.
         alu_op = 2'b10; funct = 6'b111111; #1;
@@ -111,16 +147,53 @@ module Edge_Cases_Testbench;
         if (top_edge_dut.u_regfile.registers[4] !== 32'b0)
             $fatal(1, "Unsupported opcode caused a register write");
 
-        // Register-file reset and immutable $zero.
+        // Register-file reset, dual read ports, RegWrite gating, and immutable $zero.
         @(negedge clk); reset = 1;
         @(posedge clk); #1; reset = 0;
+        if (read_data1 !== 32'b0)
+            $fatal(1, "Register reset failed");
+
+        // Write two independent registers, then read both ports simultaneously.
+        @(negedge clk);
+        reg_write_en = 1; write_reg = 5; reg_write_data = 32'h12345678;
+        @(posedge clk); #1;
+        @(negedge clk);
+        write_reg = 6; reg_write_data = 32'h87654321;
+        @(posedge clk); #1;
+        reg_write_en = 0;
+        read_reg1 = 5; read_reg2 = 6; #1;
+        if (read_data1 !== 32'h12345678 || read_data2 !== 32'h87654321)
+            $fatal(1, "Register File dual-read test failed");
+
+        // RegWrite=0 must prevent a write.
+        @(negedge clk);
+        write_reg = 5; reg_write_data = 32'hffffffff; reg_write_en = 0;
+        @(posedge clk); #1;
+        read_reg1 = 5; #1;
+        if (read_data1 !== 32'h12345678)
+            $fatal(1, "Register File RegWrite=0 test failed");
+
+        // Attempt to write $zero; its read value must remain zero.
         @(negedge clk);
         reg_write_en = 1; write_reg = 0; reg_write_data = 32'hffffffff;
         @(posedge clk); #1; reg_write_en = 0;
         read_reg1 = 0; #1;
         if (read_data1 !== 32'b0) $fatal(1, "$zero write protection failed");
-        read_reg1 = 1; #1;
-        if (read_data1 !== 32'b0) $fatal(1, "Register reset failed");
+
+        // Data Memory must keep different word addresses independent.
+        @(negedge clk);
+        address = 32'd0; write_data = 32'haaaaaaaa; mem_write_en = 1;
+        @(posedge clk); #1;
+        @(negedge clk);
+        address = 32'd4; write_data = 32'hbbbbbbbb;
+        @(posedge clk); #1; mem_write_en = 0;
+        mem_read_en = 1;
+        address = 32'd0; #1;
+        if (read_data !== 32'haaaaaaaa)
+            $fatal(1, "Data Memory address 0 was overwritten");
+        address = 32'd4; #1;
+        if (read_data !== 32'hbbbbbbbb)
+            $fatal(1, "Data Memory address 4 read failed");
 
         $display("PASS: edge-case unit checks passed.");
         $finish;
