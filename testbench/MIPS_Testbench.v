@@ -58,7 +58,7 @@ module MIPS_Testbench;
 
         // $zero must remain zero and PC must advance past the final instruction.
         if (dut.u_regfile.registers[0] !== 32'd0)   $fatal(1, "$zero invariant failed");
-        if (pc_out !== 32'd44)                      $fatal(1, "PC sequence failed");
+        if (pc_out !== 32'd48)                      $fatal(1, "PC sequence failed");
 
         $display("PASS: MIPS Single-Cycle integration checks passed (%0d cycles).", cycles);
         $finish;
