@@ -1,4 +1,4 @@
-timescale 1ns/1ps
+`timescale 1ns/1ps
 module Data_Memory(input wire clk,input wire mem_read,input wire mem_write,input wire [31:0] address,input wire [31:0] write_data,output wire [31:0] read_data);
 reg [31:0] memory[0:255]; wire valid_address; wire [7:0] word_index; integer i;
 initial begin for(i=0;i<256;i=i+1) memory[i]=0; $readmemh("program/data_memory.mem",memory); end
