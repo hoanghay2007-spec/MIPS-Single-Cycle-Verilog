@@ -14,9 +14,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y iverilog
-      - name: Compile all RTL and integration testbench
+      - name: Compile integration testbench
         run: |
           mkdir -p build
           iverilog -g2012 -Wall -s MIPS_Testbench -o build/mips_tb src/*.v testbench/MIPS_Testbench.v
-      - name: Run simulation
+      - name: Run integration simulation
         run: vvp build/mips_tb
+      - name: Compile edge-case testbench
+        run: |
+          iverilog -g2012 -Wall -s Edge_Cases_Testbench -o build/edge_tb src/*.v testbench/Edge_Cases_Testbench.v
+      - name: Run edge-case simulation
+        run: vvp build/edge_tb
