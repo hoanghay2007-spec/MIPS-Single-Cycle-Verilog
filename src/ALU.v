@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 module ALU(
     input  [31:0] a,             // Toán hạng thứ nhất, rộng 32 bit
     input  [31:0] b,             // Toán hạng thứ hai, rộng 32 bit
