@@ -15,6 +15,11 @@ module MIPS_Testbench;
     );
 
     initial begin
+        $dumpfile("build/mips_wave.vcd");
+        $dumpvars(0, MIPS_Testbench);
+    end
+
+    initial begin
         clk = 1'b0;
         forever #5 clk = ~clk;
     end
