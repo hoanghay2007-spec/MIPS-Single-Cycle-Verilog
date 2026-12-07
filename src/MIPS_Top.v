@@ -1,4 +1,4 @@
-timescale 1ns/1ps
+`timescale 1ns/1ps
 module MIPS_Top(input wire clk,input wire reset,output wire [31:0] pc_out,output wire [31:0] instruction);
 wire [31:0] pc_plus4,branch_target,next_pc; wire branch_taken;
 wire [5:0] opcode=instruction[31:26]; wire [4:0] rs=instruction[25:21],rt=instruction[20:16],rd=instruction[15:11]; wire [5:0] funct=instruction[5:0]; wire [15:0] immediate=instruction[15:0];
