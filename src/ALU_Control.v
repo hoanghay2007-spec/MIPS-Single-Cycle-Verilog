@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 
 module ALU_Control(
     input  [1:0] alu_op,       // Mã điều khiển nhận từ Control Unit
