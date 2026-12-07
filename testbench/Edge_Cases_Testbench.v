@@ -32,6 +32,11 @@ module Edge_Cases_Testbench;
         .mem_write(mem_write_en), .address(address),
         .write_data(write_data), .read_data(read_data));
 
+    reg top_reset = 1;
+    wire [31:0] top_pc, top_instruction;
+    MIPS_Top top_edge_dut(.clk(clk), .reset(top_reset),
+                          .pc_out(top_pc), .instruction(top_instruction));
+
     reg reset = 0, reg_write_en = 0;
     reg [4:0] read_reg1 = 0, read_reg2 = 0, write_reg = 0;
     reg [31:0] reg_write_data = 0;
@@ -43,6 +48,11 @@ module Edge_Cases_Testbench;
         .read_data2(read_data2));
 
     initial begin
+        // Replace the first two program words to probe top-level invalid decodes.
+        #1;
+        top_edge_dut.u_imem.memory[0] = 32'h0022183f; // R-type, unsupported funct, rd=$3
+        top_edge_dut.u_imem.memory[1] = 32'hfc040000; // unsupported opcode, rt=$4
+
         // Signed SLT: verify both operand orderings across zero.
         a = 32'hffffffff; b = 32'd1; alu_control = 4'b0100; #1;
         if (alu_result !== 32'd1 || zero !== 1'b0)
@@ -91,6 +101,15 @@ module Edge_Cases_Testbench;
         address = 32'd1020; #1;
         if (read_data !== 32'h12345678)
             $fatal(1, "Out-of-range write modified valid memory");
+
+        // Unsupported instructions must not cause architectural register writes.
+        @(posedge clk); #1; top_reset = 0;
+        @(posedge clk); #1;
+        if (top_edge_dut.u_regfile.registers[3] !== 32'b0)
+            $fatal(1, "Unsupported R-type funct caused a register write");
+        @(posedge clk); #1;
+        if (top_edge_dut.u_regfile.registers[4] !== 32'b0)
+            $fatal(1, "Unsupported opcode caused a register write");
 
         // Register-file reset and immutable $zero.
         @(negedge clk); reset = 1;
