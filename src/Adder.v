@@ -1,4 +1,4 @@
-timescale 1ns/1ps
+`timescale 1ns/1ps
 module Adder(input wire [31:0] a,input wire [31:0] b,output wire [31:0] sum);
 assign sum=a+b;
 endmodule
