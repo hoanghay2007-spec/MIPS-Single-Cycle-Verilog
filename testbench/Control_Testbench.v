@@ -59,9 +59,9 @@ module Control_Testbench;
             end
             else begin
                 $display(
-                    "PASS: %0s | opcode=%b | rw=%b mr=%b mw=%b br=%b alu_op=%b",
+                    "PASS: %0s | opcode=%b | rd=%b as=%b m2r=%b rw=%b mr=%b mw=%b br=%b alu_op=%b",
                     test_name, test_opcode,
-                    reg_write, mem_read, mem_write, branch, alu_op
+                    reg_dst, alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch, alu_op
                 );
                 pass_count = pass_count + 1;
             end
@@ -146,9 +146,11 @@ module Control_Testbench;
         run_test(6'bzzzzzz, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "High-Z opcode Z");
         run_test(6'b00000x, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Partial-X opcode");
 
-        // Transition checks: ensure no previous state/latch leaks into unsupported opcode
+        // Transition checks: ensure no previous state/latch leaks into unsupported opcode or X/Z
         run_test(6'b100011, 1'b0, 1'b1, 1'b1, 1'b1, 1'b1, 1'b0, 1'b0, 2'b00, "LW before invalid");
         run_test(6'b010101, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Invalid after LW");
+        run_test(6'b000000, 1'b1, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 2'b10, "R-type before X");
+        run_test(6'bxxxxxx, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Unknown X after R-type");
 
         // Exhaustive 64-opcode verification (kills partial bit-mask decoders)
         check_exhaustive_64;
