@@ -1,8 +1,9 @@
+`timescale 1ns/1ps
 
 module ALU_Control(
-    input  [1:0] alu_op,       // Mã điều khiển nhận từ Control Unit
-    input  [5:0] funct,        // Trường funct lấy từ lệnh R-type
-    output reg [3:0] alu_control // Mã phép toán gửi đến ALU
+    input  wire [1:0] alu_op,      // Mã điều khiển nhận từ Control Unit
+    input  wire [5:0] funct,       // Trường funct lấy từ lệnh R-type
+    output reg  [3:0] alu_control  // Mã phép toán gửi đến ALU
 );
 
     // Giải mã tổ hợp: đầu ra thay đổi ngay khi alu_op hoặc funct thay đổi.
