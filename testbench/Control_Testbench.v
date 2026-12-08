@@ -68,36 +68,90 @@ module Control_Testbench;
         end
     endtask
 
+        // So sánh don't-care: chỉ yêu cầu xác định (không X/Z) cho reg_dst/mem_to_reg khi SW/BEQ.
+        task check_exhaustive_64;
+            integer idx;
+            reg [5:0] op;
+            reg [8:0] exp_vec;
+            reg       is_dontcare_rd_m2r;
+            begin
+                for (idx = 0; idx < 64; idx = idx + 1) begin
+                    op = idx[5:0];
+                    opcode = op;
+                    #10;
+                    is_dontcare_rd_m2r = (op == 6'b101011) || (op == 6'b000100);
+                    case (op)
+                        6'b000000: exp_vec = 9'b1_0_0_1_0_0_0_10; // R-type
+                        6'b100011: exp_vec = 9'b0_1_1_1_1_0_0_00; // LW
+                        6'b101011: exp_vec = 9'b0_1_0_0_0_1_0_00; // SW (rd/m2r don't-care, non-X)
+                        6'b000100: exp_vec = 9'b0_0_0_0_0_0_1_01; // BEQ (rd/m2r don't-care, non-X)
+                        default:   exp_vec = 9'b0_0_0_0_0_0_0_11; // Unsupported -> alu_op=11
+                    endcase
+
+                    if (is_dontcare_rd_m2r) begin
+                        if (reg_dst === 1'bx || reg_dst === 1'bz ||
+                            mem_to_reg === 1'bx || mem_to_reg === 1'bz ||
+                            {alu_src, reg_write, mem_read, mem_write, branch, alu_op} !==
+                            {exp_vec[7], exp_vec[5:0]}) begin
+                            $display("FAIL EXHAUSTIVE: opcode=%b | got={rd=%b as=%b m2r=%b rw=%b mr=%b mw=%b br=%b op=%b}",
+                                op, reg_dst, alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch, alu_op);
+                            fail_count = fail_count + 1;
+                        end
+                        else begin
+                            pass_count = pass_count + 1;
+                        end
+                    end
+                    else begin
+                        if ({reg_dst, alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch, alu_op} !== exp_vec) begin
+                            $display("FAIL EXHAUSTIVE: opcode=%b | exp=%b | got=%b",
+                                op, exp_vec, {reg_dst, alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch, alu_op});
+                            fail_count = fail_count + 1;
+                        end
+                        else begin
+                            pass_count = pass_count + 1;
+                        end
+                    end
+                end
+                $display("INFO: Completed exhaustive 64-opcode sweep (4 supported + 24 Hamming-1 + 36 other invalid).");
+            end
+        endtask
+
     initial begin
 `ifdef DUMP_VCD
         $dumpfile("simulation/control_unit.vcd");
         $dumpvars(0, Control_Testbench);
 `endif
 
-        opcode     = 6'b000000;
+        opcode     = 6'b111111;
         pass_count = 0;
         fail_count = 0;
+        #1;
 
         $display("==============================================");
         $display("        CONTROL UNIT TESTBENCH START");
         $display("==============================================");
 
-        // Supported instruction classes
+        // Supported instruction classes (start with real transition from 111111 -> 000000)
         run_test(6'b000000, 1'b1, 1'b0, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 2'b10, "R-type");
         run_test(6'b100011, 1'b0, 1'b1, 1'b1, 1'b1, 1'b1, 1'b0, 1'b0, 2'b00, "LW");
         run_test(6'b101011, 1'b0, 1'b1, 1'b0, 1'b0, 1'b0, 1'b1, 1'b0, 2'b00, "SW");
         run_test(6'b000100, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 2'b01, "BEQ");
 
-        // Unsupported opcodes must disable writes and branch cleanly
-        run_test(6'b000010, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b00, "Unsupported J");
-        run_test(6'b000011, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b00, "Unsupported JAL");
-        run_test(6'b001000, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b00, "Unsupported ADDI");
-        run_test(6'b111111, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b00, "Unsupported 111111");
-        run_test(6'bxxxxxx, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b00, "Unknown opcode X");
+        // Unsupported opcodes and 4-state X/Z inputs must disable writes/branch and set alu_op=11
+        run_test(6'b000010, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Unsupported J");
+        run_test(6'b000011, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Unsupported JAL");
+        run_test(6'b001000, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Unsupported ADDI");
+        run_test(6'b111111, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Unsupported 111111");
+        run_test(6'bxxxxxx, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Unknown opcode X");
+        run_test(6'bzzzzzz, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "High-Z opcode Z");
+        run_test(6'b00000x, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Partial-X opcode");
 
         // Transition checks: ensure no previous state/latch leaks into unsupported opcode
         run_test(6'b100011, 1'b0, 1'b1, 1'b1, 1'b1, 1'b1, 1'b0, 1'b0, 2'b00, "LW before invalid");
-        run_test(6'b010101, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b00, "Invalid after LW");
+        run_test(6'b010101, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 2'b11, "Invalid after LW");
+
+        // Exhaustive 64-opcode verification (kills partial bit-mask decoders)
+        check_exhaustive_64;
 
         $display("==============================================");
         $display("             TEST SUMMARY");
