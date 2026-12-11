@@ -33,7 +33,7 @@ Cần chạy từ thư mục gốc vì các lệnh `$readmemh` sử dụng đư�
 
 ## 5.3. Kịch bản kiểm thử
 
-Các Testbench bao phủ kiểm thử module, trường hợp biên và kiểm thử tích hợp CPU. Những nội dung trọng tâm theo phạm vi đồ án gồm:
+Các Testbench bao phủ kiểm thử module, trường hợp biên và kiểm thử tích hợp CPU. Register File được kiểm tra reset lại sau khi đã ghi dữ liệu vào các thanh ghi khác 0. Data Memory được kiểm tra đủ bốn tổ hợp `mem_read/mem_write`. Những nội dung trọng tâm theo phạm vi đồ án gồm:
 
 | Nhóm | Nội dung | Tiêu chí xác nhận |
 |---|---|---|
@@ -133,3 +133,27 @@ Trong log có cảnh báo `$readmemh: Not enough words` vì file chương trình
 - Chưa đánh giá timing, area, tần số tối đa hoặc hiệu năng trên FPGA/ASIC.
 - CPU vẫn giới hạn trong tập lệnh con 8 lệnh; J-type chỉ trình bày lý thuyết, chưa triển khai. Chưa hỗ trợ pipeline, hazard, truy cập byte/halfword, exception và interrupt.
 
+
+
+## 5.6. Đối chiếu Expected / Actual cho tám instruction
+
+Các giá trị Actual dưới đây là trạng thái được Testbench đọc trực tiếp từ DUT sau cạnh lên clock; chúng không phải giá trị suy đoán từ instruction encoding.
+
+| Instruction | Expected | Actual | Kết quả |
+|---|---|---|---|
+| ADD | `$t3 = 13` | `$t3 = 13` | PASS |
+| SUB | `$t4 = 3` | `$t4 = 3` | PASS |
+| AND | `$t5 = 5` | `$t5 = 5` | PASS |
+| OR | `$t6 = 13` | `$t6 = 13` | PASS |
+| SLT | Signed: `-3 < 5`, nên `$t7 = 1` | `$t7 = 1` | PASS |
+| LW | `$t0=8`, `$t1=5`, `$t2=0xFFFFFFFD` | Các thanh ghi nhận đúng các giá trị trên | PASS |
+| SW | `Mem[3]=13`, `Mem[4]=1` | Hai word nhớ bằng đúng các giá trị trên | PASS |
+| BEQ | Not-taken: `PC=0x2C`; taken: `PC=0x34` | PC sau hai nhánh khớp expected | PASS |
+
+## 5.7. Kiểm thử bổ sung ở mức module
+
+- **Register File reset lại:** sau khi ghi `0x12345678` vào register 5 và `0x87654321` vào register 6, Testbench kích hoạt synchronous reset lần nữa và xác nhận cả hai register trở về 0.
+- **Data Memory control matrix:** `00` không đọc/ghi; `01` ghi; `10` đọc; `11` đọc tổ hợp đồng thời ghi đồng bộ. Ở tổ hợp `11`, Testbench xác nhận dữ liệu cũ trước cạnh lên và dữ liệu mới sau cạnh lên.
+- **Toolchain traceability:** workflow in phiên bản `iverilog`, `vvp` và thông tin runner để log từng lần chạy có thể truy vết. CI dùng `ubuntu-latest`, do đó không tuyên bố package version cố định giữa các lần chạy.
+
+Cảnh báo `$readmemh: Not enough words` vẫn được ghi nhận. Nhóm không thay đổi RTL chỉ để loại bỏ warning; muốn giới hạn phạm vi nạp hoặc bổ sung image đủ 256 word cần kiểm tra tính tương thích simulator và xác nhận không đổi dữ liệu bộ nhớ.
