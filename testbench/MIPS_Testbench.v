@@ -4,7 +4,6 @@ module MIPS_Testbench;
     reg reset;
     wire [31:0] pc_out;
     wire [31:0] instruction;
-    integer cycles;
 
     MIPS_Top dut(
         .clk(clk),
@@ -57,7 +56,6 @@ module MIPS_Testbench;
 
     initial begin
         reset = 1'b1;
-        cycles = 0;
 
         // Synchronous reset initializes PC and architectural registers.
         @(posedge clk);
