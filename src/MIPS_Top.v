@@ -4,12 +4,8 @@ wire [31:0] pc_plus4,branch_target,next_pc; wire branch_taken;
 wire [5:0] opcode=instruction[31:26]; wire [4:0] rs=instruction[25:21],rt=instruction[20:16],rd=instruction[15:11]; wire [5:0] funct=instruction[5:0]; wire [15:0] immediate=instruction[15:0];
 wire reg_dst,alu_src,mem_to_reg,reg_write,mem_read,mem_write,branch; wire [1:0] alu_op; wire [3:0] alu_control;
 wire [4:0] write_reg; wire [31:0] read_data1,read_data2,extended_immediate,alu_operand_b,alu_result,mem_read_data,write_data; wire zero;
-wire supported_r_funct;
 wire effective_reg_write;
-assign supported_r_funct = (funct==6'b100000) || (funct==6'b100010) ||
-                           (funct==6'b100100) || (funct==6'b100101) ||
-                           (funct==6'b101010);
-assign effective_reg_write = reg_write && ((opcode!=6'b000000) || supported_r_funct);
+assign effective_reg_write = reg_write && (alu_control != 4'b1111);
 PC u_pc(.clk(clk),.reset(reset),.next_pc(next_pc),.pc_out(pc_out));
 Adder u_pc_adder(.a(pc_out),.b(32'd4),.sum(pc_plus4));
 Instruction_Memory u_imem(.address(pc_out),.instruction(instruction));

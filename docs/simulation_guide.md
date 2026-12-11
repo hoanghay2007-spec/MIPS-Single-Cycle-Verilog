@@ -3,7 +3,8 @@
 ## 1. Công cụ mô phỏng
 
 - CI sử dụng **Icarus Verilog 12.0** (`iverilog` và `vvp`) trên GitHub Actions.
-- Workflow CI chạy trên GitHub-hosted runner Ubuntu 26.04.1.
+- Workflow CI chạy trên GitHub-hosted runner `ubuntu-24.04`.
+- CI pin package `iverilog=12.0-2build2` và kiểm tra `iverilog -V` phải chứa `Icarus Verilog version 12.0`.
 - Khi mô phỏng cục bộ, có thể dùng Icarus Verilog, ModelSim hoặc QuestaSim; cần ghi lại tên và phiên bản công cụ đã sử dụng nếu khác môi trường CI.
 - Luôn chạy lệnh từ thư mục gốc repository vì các file `$readmemh` dùng đường dẫn tương đối `program/...`.
 - `MIPS_Testbench` xuất `build/mips_wave.vcd`.
@@ -11,7 +12,20 @@
 - `MIPS_SampleProgram_Testbench` xuất `build/mips_sample_program_wave.vcd`.
 - CI lưu ba file thành các artifact riêng để dễ chọn đúng hình minh họa.
 
-## 2. Mô phỏng một Testbench
+## 2. Yêu cầu và chuẩn bị
+
+Xem [requirements.md](../requirements.md) để biết toolchain bắt buộc và tùy chọn.
+
+Sau khi cài Icarus Verilog, có thể kiểm tra phiên bản:
+
+```bash
+iverilog -V
+vvp -V
+```
+
+Luôn chạy từ thư mục gốc repository.
+
+## 3. Mô phỏng một Testbench
 
 Ví dụ chạy testbench tích hợp CPU:
 
@@ -48,7 +62,7 @@ gtkwave build/mips_sample_program_wave.vcd
 
 Waveform chỉ được tạo bởi testbench có gọi `$dumpfile` và `$dumpvars`. Ba testbench tích hợp hiện xuất waveform tương ứng với chương trình cơ bản, negative addressing/backward branch và chương trình mẫu.
 
-## 3. Chạy toàn bộ Testbench
+## 4. Chạy toàn bộ Testbench
 
 CI thực thi danh sách testbench trong `.github/workflows/verilog-ci.yml`. Có thể chạy tương đương từ thư mục gốc repository bằng Bash:
 
@@ -83,7 +97,7 @@ done
 
 Nếu một bước compile hoặc simulate thất bại, `set -e` sẽ dừng script tại testbench đó.
 
-## 4. Tổ chức mã nguồn và Testbench
+## 5. Tổ chức mã nguồn và Testbench
 
 Các file RTL nằm trong `src/`. Các Testbench nằm trong `testbench/`. File khởi tạo bộ nhớ nằm trong `program/`.
 
@@ -104,7 +118,7 @@ Danh sách 14 testbench:
 - `MIPS_Addressing_Testbench`
 - `MIPS_SampleProgram_Testbench`
 
-## 5. Các nội dung bắt buộc kiểm thử
+## 6. Các nội dung bắt buộc kiểm thử
 
 ### Kiểm thử từng module
 
@@ -129,23 +143,23 @@ Danh sách 14 testbench:
 - Kiểm tra BEQ nhánh lùi, gồm cả trường hợp taken và not-taken.
 - Chạy `program/test_program.mem` với dữ liệu trong `program/data_init.mem`; kiểm tra 5 R-type, LW/SW, immediate âm, bảo vệ `$zero`, BEQ taken/not-taken và trạng thái sau lệnh cuối.
 
-## 6. Lấy mẫu tín hiệu và tránh race condition
+## 7. Lấy mẫu tín hiệu và tránh race condition
 
 Với thao tác ghi đồng bộ, chỉ lấy mẫu trạng thái sau cạnh clock tác động và một khoảng trễ nhỏ trong Testbench, hoặc tại pha lấy mẫu tiếp theo. Tránh race condition với nonblocking assignment của DUT.
 
 Trong testbench tích hợp CPU, lấy mẫu `PC` và `instruction` trước cạnh lên để xác định đúng lệnh đang thực thi; sau cạnh lên và một khoảng trễ nhỏ, kiểm tra `PC` kế tiếp cùng trạng thái thanh ghi/bộ nhớ đã cập nhật.
 
-## 7. File khởi tạo bộ nhớ
+## 8. File khởi tạo bộ nhớ
 
 Sử dụng đường dẫn tương đối từ thư mục làm việc của simulator. Không ghi cứng đường dẫn tuyệt đối phụ thuộc vào máy cá nhân. Trước khi sử dụng `$readmemh`, cần thống nhất và ghi rõ thư mục làm việc.
 
 Instruction Memory và Data Memory khởi tạo toàn bộ 256 word về 0 trước khi nạp nội dung từ file `.mem`. Vì các file khởi tạo hiện có ít dòng hơn độ sâu 256 word, Icarus Verilog có thể phát cảnh báo `$readmemh: Not enough words`. Đây là cảnh báo về số lượng từ được nạp, không phải lỗi compile/simulation; các word chưa được ghi đè vẫn giữ giá trị 0 theo vòng lặp khởi tạo trong RTL. Nhóm giữ cảnh báo này được ghi nhận thay vì sửa RTL chỉ để làm sạch log, bởi thay đổi phạm vi `$readmemh` cần được xác minh riêng trên mọi simulator mà nhóm định hỗ trợ.
 
-## 8. Kết quả mô phỏng
+## 9. Kết quả mô phỏng
 
 Kết quả của lần chạy CI trên `main`, bao gồm danh sách testbench, các nội dung đã kiểm tra và cảnh báo được ghi nhận, được tổng hợp tại [simulation/test_results.md](../simulation/test_results.md).
 
-## 9. Diễn giải tổ hợp điều khiển Data Memory
+## 10. Diễn giải tổ hợp điều khiển Data Memory
 
 | mem_read | mem_write | Hành vi |
 |---:|---:|---|

@@ -4,7 +4,9 @@
 
 Tài liệu ghi nhận kết quả rà soát kỹ thuật (Technical Audit) và rà soát kiểm chứng (Verification Audit) trên nhánh `main` tại commit:
 
-`fd2f6f85a7b2e189529d50e84acf640a78b38e3e`
+`f32151137ac89273e1b20d9547e782595c8ab015`
+
+Nội dung audit được đối chiếu với code hiện tại; thay đổi `effective_reg_write` trong working tree dùng kết quả `alu_control` thay vì duplicate danh sách funct. Bằng chứng CI bên dưới thuộc commit HEAD `f321511…`; sau khi thay đổi working tree cần một workflow run mới để xác nhận.
 
 Phạm vi được giới hạn theo đồ án MIPS 32-bit Single-Cycle:
 
@@ -31,7 +33,7 @@ Phạm vi được giới hạn theo đồ án MIPS 32-bit Single-Cycle:
 | Control_Unit | Đạt | Giải mã 4 nhóm opcode được hỗ trợ; default vô hiệu hóa các side effect. |
 | ALU_Control | Đạt | Ánh xạ đúng các funct được hỗ trợ; tổ hợp không hợp lệ trả `1111`. |
 | Data_Memory | Đạt theo contract | Đọc tổ hợp, ghi đồng bộ; kiểm tra word alignment và vùng địa chỉ 0–1020 byte. |
-| MIPS_Top | Đạt theo cấu trúc tích hợp | Kết nối các module; có `effective_reg_write` để chặn ghi thanh ghi với R-type funct không hỗ trợ. |
+| MIPS_Top | Đạt theo cấu trúc tích hợp | Kết nối các module; `effective_reg_write = reg_write && (alu_control != 4'b1111)` chặn ghi với R-type funct không hỗ trợ mà không duplicate danh sách funct. |
 
 ### 2.2. Datapath và Control Path
 
@@ -48,7 +50,7 @@ Các đường dữ liệu chính được đối chiếu với `docs/module_int
 | Trường hợp | Hành vi RTL được xác nhận |
 |---|---|
 | Unsupported opcode | Main Control đưa các tín hiệu ghi/đọc bộ nhớ và branch về 0. |
-| Unsupported R-type funct | ALU_Control trả mã reserved; `effective_reg_write` ngăn ghi Register File. |
+| Unsupported R-type funct | ALU_Control trả mã reserved; `effective_reg_write` kiểm tra `alu_control != 4'b1111` rồi ngăn ghi Register File. |
 | `$zero` | Đọc luôn bằng 0; lệnh ghi vào thanh ghi 0 bị bỏ qua. |
 | Negative immediate | Sign extension giữ đúng biểu diễn bù 2; phép cộng địa chỉ dùng 32-bit. |
 | Negative branch displacement | Dịch trái 2 bit trên giá trị sign-extended tạo offset nhánh lùi theo bù 2. |
@@ -103,8 +105,8 @@ Workflow `.github/workflows/verilog-ci.yml` hiện biên dịch và chạy **14 
 
 Lần chạy CI trên `main`:
 
-- Workflow run: [Verilog Simulation – Run #67](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740326025)
-- Commit: `fd2f6f85a7b2e189529d50e84acf640a78b38e3e`
+- Workflow run: [Verilog Simulation – Run #74](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964)
+- Commit: `f32151137ac89273e1b20d9547e782595c8ab015`
 - Kết quả: **Success**.
 - Job `simulate`: completed / success.
 - Bước compile và run toàn bộ testbench: success.
@@ -112,13 +114,13 @@ Lần chạy CI trên `main`:
 
 Waveform artifacts của lần chạy trên `main`:
 
-- [CPU integration waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740326025/artifacts/16498496940)
-- [Addressing and backward-branch waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740326025/artifacts/16498486860)
-- [Sample-program waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740326025/artifacts/16498737740)
+- [CPU integration waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499583625)
+- [Addressing and backward-branch waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499054587)
+- [Sample-program waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499623312)
 
 ### 3.4. Cảnh báo và giới hạn verification
 
-1. Icarus Verilog phát cảnh báo `$readmemh: Not enough words in the file for the requested range [0:255]` do file memory image ngắn hơn độ sâu mảng. RTL khởi tạo các word về 0 trước khi nạp file; cảnh báo không làm lần CI #67 thất bại. Không được mô tả log là hoàn toàn không có warning.
+1. Icarus Verilog phát cảnh báo `$readmemh: Not enough words in the file for the requested range [0:255]` do file memory image ngắn hơn độ sâu mảng. RTL khởi tạo các word về 0 trước khi nạp file; cảnh báo không làm lần CI #74 thất bại. Không được mô tả log là hoàn toàn không có warning.
 2. Directed simulation chỉ xác nhận các trường hợp được đưa vào testbench; chưa thay thế formal verification hoặc random constrained testing.
 3. Chưa có assertion bao phủ toàn bộ trạng thái kiến trúc cho mọi chuỗi instruction.
 4. Testbench hiện dựa vào tên instance nội bộ như `dut.u_regfile` và `dut.u_dmem`; đổi tên instance có thể làm testbench hỏng dù logic RTL không đổi.

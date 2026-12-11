@@ -6,15 +6,15 @@
 |---|---|
 | Repository | `hoanghay2007-spec/MIPS-Single-Cycle-Verilog` |
 | Branch | `main` |
-| Commit được kiểm thử | `abfb58789538bf839edbbfb085db95b35b8c9236` |
+| Commit được kiểm thử | `f32151137ac89273e1b20d9547e782595c8ab015` |
 | Workflow | `Verilog Simulation` |
-| Run | [GitHub Actions #65](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151) |
+| Run | [GitHub Actions #74](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964) |
 | Kết quả workflow | **Success** |
-| Hệ điều hành runner | Ubuntu 26.04.1 |
+| Runner label | `ubuntu-latest` |
 | Simulator | Icarus Verilog 12.0 (`iverilog`, `vvp`) |
-| Waveform artifact | [mips-single-cycle-waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48737679892/artifacts/16497702876) |
+| Waveform artifact | [mips-single-cycle-waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499583625) |
 
-Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, compile và simulate 14 testbench; ba waveform artifact được upload thành công: [CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147), [địa chỉ âm/nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548), [chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737).
+Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, compile và simulate 14 testbench; ba waveform artifact được upload thành công: [CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499583625), [địa chỉ âm/nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499054587), [chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499623312).
 
 ## 2. Danh sách Testbench
 
@@ -71,7 +71,11 @@ Testbench kiểm tra kết quả ghi thanh ghi/bộ nhớ sau các lệnh tươn
 
 Kết quả: 8 bước kiểm thử hoàn thành, tất cả assertion đều đạt.
 
-### 3.3. Chương trình mẫu khôi phục từ `feature/integration`\n\n`MIPS_SampleProgram_Testbench` nạp hai file mẫu vào bộ nhớ trước lệnh fetch đầu tiên. Log ghi nhận 13 instruction được thực thi; nhánh BEQ tại PC `0x2C` chuyển PC đến `0x34`, bỏ qua instruction tại `0x30`. Các assertion xác nhận `$t0=8`, `$t1=5`, `$t2=0xFFFFFFFD`, `$t3=13`, `$t4=3`, `$t5=5`, `$t6=13`, `$t7=1`, `Mem[3]=13`, `Mem[4]=1` và `$zero=0`. Testbench kết thúc với thông báo PASS.\n\n## 4. Cảnh báo trong log
+### 3.3. Chương trình mẫu khôi phục từ `feature/integration`
+
+`MIPS_SampleProgram_Testbench` nạp hai file mẫu vào bộ nhớ trước lệnh fetch đầu tiên. Log ghi nhận 13 instruction được thực thi; nhánh BEQ tại PC `0x2C` chuyển PC đến `0x34`, bỏ qua instruction tại `0x30`. Các assertion xác nhận `$t0=8`, `$t1=5`, `$t2=0xFFFFFFFD`, `$t3=13`, `$t4=3`, `$t5=5`, `$t6=13`, `$t7=1`, `Mem[3]=13`, `Mem[4]=1` và `$zero=0`. Testbench kết thúc với thông báo PASS.
+
+## 4. Cảnh báo trong log
 
 Icarus Verilog có cảnh báo:
 
@@ -81,7 +85,13 @@ Cảnh báo xuất hiện ở Instruction Memory và Data Memory vì file khởi
 
 Đây vẫn là điểm có thể cải thiện về độ sạch của log: nhóm có thể cân nhắc khai báo rõ phạm vi nạp trong `$readmemh` hoặc bổ sung file khởi tạo đủ độ sâu, nhưng chỉ thực hiện sau khi kiểm tra tính tương thích với simulator được dùng.
 
-## 5. Waveform artifacts\n\n- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147)\n- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548)\n- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737)\n\n## 6. Đối chiếu Expected / Actual cho tập lệnh
+## 5. Waveform artifacts
+
+- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499583625)
+- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499054587)
+- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499623312)
+
+## 6. Đối chiếu Expected / Actual cho tập lệnh
 
 Bảng dưới đây tổng hợp các assertion ở chương trình mẫu. Expected là giá trị thiết kế dự kiến; Actual là giá trị mà Testbench đọc từ trạng thái DUT sau cạnh clock. Các giá trị Actual chỉ được đánh dấu PASS khi workflow mới sau thay đổi hoàn tất thành công.
 
@@ -107,4 +117,4 @@ Bảng dưới đây tổng hợp các assertion ở chương trình mẫu. Expe
 
 ## 8. Ghi nhận toolchain
 
-Workflow in ra phiên bản `iverilog`, `vvp` và thông tin runner ở đầu bước cài đặt/kiểm thử. Vì runner dùng `ubuntu-latest` và cài package từ repository của Ubuntu, version log là bằng chứng môi trường thực tế của từng lần chạy; không giả định package version bất biến giữa các thời điểm.
+Workflow run #74 dùng runner label `ubuntu-latest` và package Icarus từ apt repository của Ubuntu. Đây là bằng chứng cho commit `f32151137ac89273e1b20d9547e782595c8ab015`. Sau khi pin runner và package Icarus trong workflow hiện tại, cần một run mới để xác nhận cấu hình pin.
