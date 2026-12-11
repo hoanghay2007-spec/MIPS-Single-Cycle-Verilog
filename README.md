@@ -89,6 +89,7 @@ Sau đó tạo Pull Request trên GitHub. Người review phải kiểm tra giao
 - [Simulation guide](docs/simulation_guide.md)
 - [Kết quả kiểm thử](simulation/test_results.md)
 - [Technical & Verification Audit](docs/level3_technical_verification_audit.md)
+- [Presentation outline](docs/presentation_outline.md)
 - [Chương trình mẫu](program/test_program.mem) và [dữ liệu khởi tạo](program/data_init.mem)
 
 ## 8. Trạng thái dự án
