@@ -95,11 +95,11 @@ Tất cả assertion của testbench này đều đạt trong CI.
 
 ## 5.4. Phân tích waveform và minh chứng
 
-Ba waveform được tạo từ ba Testbench tích hợp. Các file VCD được upload trong lần chạy GitHub Actions #65:
+Ba waveform được tạo từ ba Testbench tích hợp. Các file VCD được upload trong lần chạy GitHub Actions #67 trên nhánh `main`:
 
-- [Waveform chương trình CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147)
-- [Waveform negative immediate và backward branch](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548)
-- [Waveform chương trình mẫu 14 instruction](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737)
+- [Waveform chương trình CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740326025/artifacts/16498496940)
+- [Waveform negative immediate và backward branch](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740326025/artifacts/16498486860)
+- [Waveform chương trình mẫu 14 instruction](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740326025/artifacts/16498737740)
 
 Mở file VCD bằng GTKWave và chọn các tín hiệu phù hợp với từng nội dung phân tích:
 
@@ -114,7 +114,7 @@ Các tín hiệu nội bộ nằm trong hierarchy của `dut`; tên hiển thị
 
 ## 5.5. Kết quả CI, cảnh báo và đánh giá
 
-Lần chạy GitHub Actions #63 trên Pull Request #6 có kết quả **Success**. Toàn bộ 14 Testbench được biên dịch và mô phỏng thành công; cả ba bước upload waveform đều hoàn thành.
+Lần chạy GitHub Actions #67 trên nhánh `main` có kết quả **Success**. Commit được kiểm thử: `fd2f6f85a7b2e189529d50e84acf640a78b38e3e`. Toàn bộ 14 Testbench được biên dịch và mô phỏng thành công; cả ba bước upload waveform đều hoàn thành.
 
 Trong log có cảnh báo `$readmemh: Not enough words` vì file chương trình mẫu chứa ít word hơn độ sâu mảng 256 word. Đây là cảnh báo về số lượng phần tử được nạp, không phải lỗi assertion hay lỗi mô phỏng trong lần chạy này. Các vùng còn lại được khởi tạo về 0 trong RTL trước khi nạp file. Nhóm cần giữ lại thông tin cảnh báo khi mô tả kết quả, không nên ghi rằng log hoàn toàn không có warning.
 
