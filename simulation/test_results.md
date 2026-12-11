@@ -6,15 +6,15 @@
 |---|---|
 | Repository | `hoanghay2007-spec/MIPS-Single-Cycle-Verilog` |
 | Branch | `main` |
-| Commit được kiểm thử | `ed2a94dfcc86cc286c57b07a6c6b45c3989e7bea` |
+| Commit được kiểm thử | `0b7ba9039a5ac6da921a9cff728d766cfca30795` |
 | Workflow | `Verilog Simulation` |
-| Run | [GitHub Actions #59](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48737679892) |
+| Run | [GitHub Actions #63](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196) |
 | Kết quả workflow | **Success** |
 | Hệ điều hành runner | Ubuntu 26.04.1 |
 | Simulator | Icarus Verilog 12.0 (`iverilog`, `vvp`) |
 | Waveform artifact | [mips-single-cycle-waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48737679892/artifacts/16497702876) |
 
-Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, compile và simulate 13 testbench, sau đó upload waveform artifact thành công.
+Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, compile và simulate 14 testbench; ba waveform artifact được upload thành công: [CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498875629), [địa chỉ âm/nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16499070169), [chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498254041).
 
 ## 2. Danh sách Testbench
 
@@ -33,8 +33,9 @@ Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, co
 | 11 | `Edge_Cases_Testbench` | Các trường hợp biên liên module và top-level | PASS |
 | 12 | `MIPS_Testbench` | Chương trình CPU với 5 R-type, SW, LW, BEQ taken/not-taken | PASS – 10 lệnh |
 | 13 | `MIPS_Addressing_Testbench` | LW/SW immediate âm, BEQ nhánh lùi taken/not-taken | PASS – 8 bước |
+| 14 | `MIPS_SampleProgram_Testbench` | Chạy `program/test_program.mem` với `program/data_init.mem`; kiểm tra R-type, LW/SW, BEQ và `$zero` | PASS – 13 lệnh thực thi |
 
-**Tổng hợp:** 13/13 testbench compile và simulate thành công; không có testbench nào làm workflow thất bại. Với các testbench không in bộ đếm PASS/FAIL riêng, bảng chỉ ghi nhận trạng thái PASS do tiến trình kết thúc bình thường và workflow tiếp tục sang testbench kế tiếp.
+**Tổng hợp:** 14/14 testbench compile và simulate thành công; không có testbench nào làm workflow thất bại. Với các testbench không in bộ đếm PASS/FAIL riêng, bảng chỉ ghi nhận trạng thái PASS do tiến trình kết thúc bình thường và workflow tiếp tục sang testbench kế tiếp.
 
 ## 3. Kết quả kiểm thử tích hợp CPU
 
@@ -70,7 +71,7 @@ Testbench kiểm tra kết quả ghi thanh ghi/bộ nhớ sau các lệnh tươn
 
 Kết quả: 8 bước kiểm thử hoàn thành, tất cả assertion đều đạt.
 
-## 4. Cảnh báo trong log
+### 3.3. Chương trình mẫu khôi phục từ `feature/integration`\n\n`MIPS_SampleProgram_Testbench` nạp hai file mẫu vào bộ nhớ trước lệnh fetch đầu tiên. Log ghi nhận 13 instruction được thực thi; nhánh BEQ tại PC `0x2C` chuyển PC đến `0x34`, bỏ qua instruction tại `0x30`. Các assertion xác nhận `$t0=8`, `$t1=5`, `$t2=0xFFFFFFFD`, `$t3=13`, `$t4=3`, `$t5=5`, `$t6=13`, `$t7=1`, `Mem[3]=13`, `Mem[4]=1` và `$zero=0`. Testbench kết thúc với thông báo PASS.\n\n## 4. Cảnh báo trong log
 
 Icarus Verilog có cảnh báo:
 
@@ -80,7 +81,7 @@ Cảnh báo xuất hiện ở Instruction Memory và Data Memory vì file khởi
 
 Đây vẫn là điểm có thể cải thiện về độ sạch của log: nhóm có thể cân nhắc khai báo rõ phạm vi nạp trong `$readmemh` hoặc bổ sung file khởi tạo đủ độ sâu, nhưng chỉ thực hiện sau khi kiểm tra tính tương thích với simulator được dùng.
 
-## 5. Phạm vi và giới hạn của kết quả
+## 5. Waveform artifacts\n\n- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498875629)\n- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16499070169)\n- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498254041)\n\n## 6. Phạm vi và giới hạn của kết quả
 
 - Đây là directed simulation (mô phỏng theo các ca kiểm thử được thiết kế), không phải formal verification.
 - Kết quả PASS chỉ xác nhận các tình huống đã có trong 13 testbench.
