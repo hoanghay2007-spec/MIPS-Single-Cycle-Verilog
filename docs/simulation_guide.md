@@ -70,6 +70,7 @@ testbenches=(
   Edge_Cases_Testbench
   MIPS_Testbench
   MIPS_Addressing_Testbench
+  MIPS_SampleProgram_Testbench
 )
 
 for tb in "${testbenches[@]}"; do
@@ -112,11 +113,11 @@ Danh sách 14 testbench:
 - Sign_Extend: immediate dương, 0, âm và các giá trị biên 16-bit.
 - Adder: PC + 4, offset nhánh dương/âm và wraparound 32-bit.
 - Branch Unit: BEQ taken/not-taken, offset âm, offset 0 và biên immediate.
-- Register File: hai cổng đọc, write enable, reset và bảo vệ thanh ghi `$zero`.
+- Register File: hai cổng đọc, write enable, reset ban đầu và reset lại sau khi đã ghi dữ liệu vào các thanh ghi khác 0; bảo vệ thanh ghi `$zero`.
 - ALU: ADD, SUB, AND, OR, SLT có dấu, zero flag và giá trị biên.
 - Control Unit: opcode được hỗ trợ, opcode không hỗ trợ và các giá trị X/Z.
 - ALU_Control: các funct được hỗ trợ và tổ hợp điều khiển không hợp lệ.
-- Data Memory: đọc/ghi, địa chỉ word-aligned, địa chỉ cuối và địa chỉ vượt phạm vi.
+- Data Memory: đủ bốn tổ hợp `mem_read/mem_write` (00, 01, 10, 11), đọc/ghi, địa chỉ word-aligned, địa chỉ cuối và địa chỉ vượt phạm vi. Khi cả hai tín hiệu cùng bằng 1, read là combinational: trước cạnh lên quan sát dữ liệu cũ, sau cạnh lên quan sát dữ liệu mới vừa được ghi.
 
 ### Kiểm thử toàn CPU
 
@@ -138,8 +139,19 @@ Trong testbench tích hợp CPU, lấy mẫu `PC` và `instruction` trước c�
 
 Sử dụng đường dẫn tương đối từ thư mục làm việc của simulator. Không ghi cứng đường dẫn tuyệt đối phụ thuộc vào máy cá nhân. Trước khi sử dụng `$readmemh`, cần thống nhất và ghi rõ thư mục làm việc.
 
-Instruction Memory và Data Memory khởi tạo toàn bộ 256 word về 0 trước khi nạp nội dung từ file `.mem`. Vì các file khởi tạo hiện có ít dòng hơn độ sâu 256 word, Icarus Verilog có thể phát cảnh báo `$readmemh: Not enough words`. Đây là cảnh báo về số lượng từ được nạp, không phải lỗi compile/simulation; các word chưa được ghi đè vẫn giữ giá trị 0 theo vòng lặp khởi tạo trong RTL.
+Instruction Memory và Data Memory khởi tạo toàn bộ 256 word về 0 trước khi nạp nội dung từ file `.mem`. Vì các file khởi tạo hiện có ít dòng hơn độ sâu 256 word, Icarus Verilog có thể phát cảnh báo `$readmemh: Not enough words`. Đây là cảnh báo về số lượng từ được nạp, không phải lỗi compile/simulation; các word chưa được ghi đè vẫn giữ giá trị 0 theo vòng lặp khởi tạo trong RTL. Nhóm giữ cảnh báo này được ghi nhận thay vì sửa RTL chỉ để làm sạch log, bởi thay đổi phạm vi `$readmemh` cần được xác minh riêng trên mọi simulator mà nhóm định hỗ trợ.
 
 ## 8. Kết quả mô phỏng
 
 Kết quả của lần chạy CI trên `main`, bao gồm danh sách testbench, các nội dung đã kiểm tra và cảnh báo được ghi nhận, được tổng hợp tại [simulation/test_results.md](../simulation/test_results.md).
+
+## 9. Diễn giải tổ hợp điều khiển Data Memory
+
+| mem_read | mem_write | Hành vi |
+|---:|---:|---|
+| 0 | 0 | Không đọc, không ghi; `read_data=0`. |
+| 0 | 1 | Ghi tại `posedge clk`; `read_data=0`. |
+| 1 | 0 | Đọc tổ hợp; không thay đổi trạng thái nhớ. |
+| 1 | 1 | Đọc tổ hợp và ghi đồng bộ. Trước cạnh lên, output phản ánh word cũ; sau cạnh lên, output phản ánh word mới. Đây là hành vi của RTL hiện tại, không phải một lệnh MIPS hợp lệ cần CPU phát ra. |
+
+Testbench Data Memory xác minh đủ bốn tổ hợp trên.
