@@ -95,11 +95,11 @@ Tất cả assertion của testbench này đều đạt trong CI.
 
 ## 5.4. Phân tích waveform và minh chứng
 
-Ba waveform được tạo từ ba Testbench tích hợp. Các file VCD được upload trong lần chạy GitHub Actions #63:
+Ba waveform được tạo từ ba Testbench tích hợp. Các file VCD được upload trong lần chạy GitHub Actions #65:
 
-- [Waveform chương trình CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498875629)
-- [Waveform negative immediate và backward branch](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16499070169)
-- [Waveform chương trình mẫu 14 instruction](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498254041)
+- [Waveform chương trình CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147)
+- [Waveform negative immediate và backward branch](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548)
+- [Waveform chương trình mẫu 14 instruction](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737)
 
 Mở file VCD bằng GTKWave và chọn các tín hiệu phù hợp với từng nội dung phân tích:
 
