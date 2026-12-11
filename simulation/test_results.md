@@ -71,7 +71,11 @@ Testbench kiểm tra kết quả ghi thanh ghi/bộ nhớ sau các lệnh tươn
 
 Kết quả: 8 bước kiểm thử hoàn thành, tất cả assertion đều đạt.
 
-### 3.3. Chương trình mẫu khôi phục từ `feature/integration`\n\n`MIPS_SampleProgram_Testbench` nạp hai file mẫu vào bộ nhớ trước lệnh fetch đầu tiên. Log ghi nhận 13 instruction được thực thi; nhánh BEQ tại PC `0x2C` chuyển PC đến `0x34`, bỏ qua instruction tại `0x30`. Các assertion xác nhận `$t0=8`, `$t1=5`, `$t2=0xFFFFFFFD`, `$t3=13`, `$t4=3`, `$t5=5`, `$t6=13`, `$t7=1`, `Mem[3]=13`, `Mem[4]=1` và `$zero=0`. Testbench kết thúc với thông báo PASS.\n\n## 4. Cảnh báo trong log
+### 3.3. Chương trình mẫu khôi phục từ `feature/integration`
+
+`MIPS_SampleProgram_Testbench` nạp hai file mẫu vào bộ nhớ trước lệnh fetch đầu tiên. Log ghi nhận 13 instruction được thực thi; nhánh BEQ tại PC `0x2C` chuyển PC đến `0x34`, bỏ qua instruction tại `0x30`. Các assertion xác nhận `$t0=8`, `$t1=5`, `$t2=0xFFFFFFFD`, `$t3=13`, `$t4=3`, `$t5=5`, `$t6=13`, `$t7=1`, `Mem[3]=13`, `Mem[4]=1` và `$zero=0`. Testbench kết thúc với thông báo PASS.
+
+## 4. Cảnh báo trong log
 
 Icarus Verilog có cảnh báo:
 
@@ -81,7 +85,13 @@ Cảnh báo xuất hiện ở Instruction Memory và Data Memory vì file khởi
 
 Đây vẫn là điểm có thể cải thiện về độ sạch của log: nhóm có thể cân nhắc khai báo rõ phạm vi nạp trong `$readmemh` hoặc bổ sung file khởi tạo đủ độ sâu, nhưng chỉ thực hiện sau khi kiểm tra tính tương thích với simulator được dùng.
 
-## 5. Waveform artifacts\n\n- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147)\n- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548)\n- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737)\n\n## 6. Phạm vi và giới hạn của kết quả
+## 5. Waveform artifacts
+
+- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147)
+- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548)
+- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737)
+
+## 6. Phạm vi và giới hạn của kết quả
 
 - Đây là directed simulation (mô phỏng theo các ca kiểm thử được thiết kế), không phải formal verification.
 - Kết quả PASS chỉ xác nhận các tình huống đã có trong 14 testbench.
