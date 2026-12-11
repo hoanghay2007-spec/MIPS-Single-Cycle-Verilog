@@ -4,7 +4,6 @@ module MIPS_Addressing_Testbench;
     reg reset;
     wire [31:0] pc_out;
     wire [31:0] instruction;
-    integer cycle_count;
 
     MIPS_Top dut(
         .clk(clk),
@@ -48,7 +47,6 @@ module MIPS_Addressing_Testbench;
 
     initial begin
         reset = 1'b1;
-        cycle_count = 0;
 
         @(posedge clk);
         #1;
