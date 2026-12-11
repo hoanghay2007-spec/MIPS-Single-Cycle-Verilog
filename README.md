@@ -95,7 +95,7 @@ Sau đó tạo Pull Request trên GitHub. Người review phải kiểm tra giao
 - Đã tích hợp 11 module RTL cho MIPS 32-bit Single-Cycle trong phạm vi 8 lệnh nêu tại Mục 1.
 - Đã có 14 testbench: kiểm thử module, trường hợp biên, kiểm thử tích hợp CPU và chương trình mẫu.
 - GitHub Actions sử dụng Icarus Verilog để biên dịch và chạy toàn bộ 13 testbench.
-- Workflow chạy trên commit hiện tại của `main` đã hoàn thành thành công; xem [kết quả CI](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48737679892).
+- Workflow gần nhất đã xác nhận trên `main` chạy toàn bộ 14 testbench; xem [kết quả CI](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740326025).
 - Ba waveform tích hợp (chương trình cơ bản, negative addressing/backward branch và chương trình mẫu) được lưu thành artifact riêng trong GitHub Actions.
 
 Kết quả CI là bằng chứng mô phỏng cho các ca kiểm thử đã viết, không thay thế formal verification hoặc kiểm chứng trên mọi chương trình MIPS.
