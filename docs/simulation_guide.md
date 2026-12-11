@@ -6,7 +6,10 @@
 - Workflow CI chạy trên GitHub-hosted runner Ubuntu 26.04.1.
 - Khi mô phỏng cục bộ, có thể dùng Icarus Verilog, ModelSim hoặc QuestaSim; cần ghi lại tên và phiên bản công cụ đã sử dụng nếu khác môi trường CI.
 - Luôn chạy lệnh từ thư mục gốc repository vì các file `$readmemh` dùng đường dẫn tương đối `program/...`.
-- Testbench tích hợp `MIPS_Testbench` xuất `build/mips_wave.vcd`; CI lưu file này thành artifact `mips-single-cycle-waveform`.
+- `MIPS_Testbench` xuất `build/mips_wave.vcd`.
+- `MIPS_Addressing_Testbench` xuất `build/mips_addressing_wave.vcd`.
+- `MIPS_SampleProgram_Testbench` xuất `build/mips_sample_program_wave.vcd`.
+- CI lưu ba file thành các artifact riêng để dễ chọn đúng hình minh họa.
 
 ## 2. Mô phỏng một Testbench
 
@@ -18,20 +21,32 @@ iverilog -g2012 -Wall -s MIPS_Testbench -o build/mips_tb src/*.v testbench/MIPS_
 vvp build/mips_tb
 ```
 
-Chạy testbench tích hợp địa chỉ âm và nhánh lùi:
+Chạy testbench tích hợp địa chỉ âm và nhánh lùi (đồng thời tạo waveform):
 
 ```bash
 iverilog -g2012 -Wall -s MIPS_Addressing_Testbench -o build/addressing_tb src/*.v testbench/MIPS_Addressing_Testbench.v
 vvp build/addressing_tb
 ```
 
+Chạy chương trình mẫu được khôi phục từ branch `feature/integration`:
+
+```bash
+iverilog -g2012 -Wall -s MIPS_SampleProgram_Testbench -o build/sample_tb src/*.v testbench/MIPS_SampleProgram_Testbench.v
+vvp build/sample_tb
+```
+
+Testbench này nạp `program/test_program.mem` và `program/data_init.mem` vào Instruction Memory và Data Memory sau reset, rồi kiểm tra 13 lệnh thực thi, kết quả thanh ghi/bộ nhớ và hai nhánh BEQ. Lệnh tại PC `0x30` được bỏ qua khi BEQ taken.
+
 Nếu muốn mở waveform bằng GTKWave:
 
 ```bash
 gtkwave build/mips_wave.vcd
+# Hoặc:
+gtkwave build/mips_addressing_wave.vcd
+gtkwave build/mips_sample_program_wave.vcd
 ```
 
-Waveform chỉ được tạo bởi các testbench có gọi `$dumpfile` và `$dumpvars`. Hiện tại `MIPS_Testbench` là testbench tích hợp xuất file waveform cho CI.
+Waveform chỉ được tạo bởi testbench có gọi `$dumpfile` và `$dumpvars`. Ba testbench tích hợp hiện xuất waveform tương ứng với chương trình cơ bản, negative addressing/backward branch và chương trình mẫu.
 
 ## 3. Chạy toàn bộ Testbench
 
@@ -71,7 +86,7 @@ Nếu một bước compile hoặc simulate thất bại, `set -e` sẽ dừng s
 
 Các file RTL nằm trong `src/`. Các Testbench nằm trong `testbench/`. File khởi tạo bộ nhớ nằm trong `program/`.
 
-Danh sách 13 testbench:
+Danh sách 14 testbench:
 
 - `PC_Testbench`
 - `Adder_Testbench`
@@ -86,6 +101,7 @@ Danh sách 13 testbench:
 - `Edge_Cases_Testbench`
 - `MIPS_Testbench`
 - `MIPS_Addressing_Testbench`
+- `MIPS_SampleProgram_Testbench`
 
 ## 5. Các nội dung bắt buộc kiểm thử
 
@@ -110,6 +126,7 @@ Danh sách 13 testbench:
 - Kiểm tra PC, instruction và kết quả kiến trúc sau từng lệnh.
 - Kiểm tra LW/SW với immediate âm.
 - Kiểm tra BEQ nhánh lùi, gồm cả trường hợp taken và not-taken.
+- Chạy `program/test_program.mem` với dữ liệu trong `program/data_init.mem`; kiểm tra 5 R-type, LW/SW, immediate âm, bảo vệ `$zero`, BEQ taken/not-taken và trạng thái sau lệnh cuối.
 
 ## 6. Lấy mẫu tín hiệu và tránh race condition
 
