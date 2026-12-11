@@ -13,6 +13,11 @@ module MIPS_Addressing_Testbench;
     );
 
     initial begin
+        $dumpfile("build/mips_addressing_wave.vcd");
+        $dumpvars(0, MIPS_Addressing_Testbench);
+    end
+
+    initial begin
         clk = 1'b0;
         forever #5 clk = ~clk;
     end

@@ -36,6 +36,7 @@ jobs:
             Edge_Cases_Testbench
             MIPS_Testbench
             MIPS_Addressing_Testbench
+            MIPS_SampleProgram_Testbench
           )
           for tb in "${testbenches[@]}"; do
             echo "===== COMPILE: ${tb} ====="
@@ -50,4 +51,20 @@ jobs:
         with:
           name: mips-single-cycle-waveform
           path: build/mips_wave.vcd
+          if-no-files-found: warn
+
+      - name: Upload addressing waveform
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mips-addressing-waveform
+          path: build/mips_addressing_wave.vcd
+          if-no-files-found: warn
+
+      - name: Upload sample-program waveform
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mips-sample-program-waveform
+          path: build/mips_sample_program_wave.vcd
           if-no-files-found: warn
