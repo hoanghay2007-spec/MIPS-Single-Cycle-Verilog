@@ -4,21 +4,21 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "integration/**"]
+    branches: [main, "integration/**", "feature/**"]
 
 jobs:
   simulate:
     runs-on: ubuntu-latest
     steps:
-      - name: Lấy mã nguồn
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Cài đặt Icarus Verilog
+      - name: Install Icarus Verilog
         run: |
           sudo apt-get update
           sudo apt-get install -y iverilog
 
-      - name: Biên dịch và chạy toàn bộ testbench
+      - name: Compile and run all testbenches
         run: |
           set -euo pipefail
           mkdir -p build
@@ -35,15 +35,16 @@ jobs:
             ALU_Testbench
             Edge_Cases_Testbench
             MIPS_Testbench
+            MIPS_Addressing_Testbench
           )
           for tb in "${testbenches[@]}"; do
-            echo "===== BIÊN DỊCH: ${tb} ====="
+            echo "===== COMPILE: ${tb} ====="
             iverilog -g2012 -Wall -s "${tb}" -o "build/${tb}" src/*.v "testbench/${tb}.v"
-            echo "===== MÔ PHỎNG: ${tb} ====="
+            echo "===== SIMULATE: ${tb} ====="
             vvp "build/${tb}"
           done
 
-      - name: Lưu waveform kiểm thử tích hợp
+      - name: Upload integration waveform
         if: always()
         uses: actions/upload-artifact@v4
         with:
