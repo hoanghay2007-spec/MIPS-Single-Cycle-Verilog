@@ -45,13 +45,11 @@ src/                     11 RTL modules
 testbench/               Unit testbenches and CPU testbench
 program/                 Instruction/data initialization files
 docs/                    Architecture and interface specifications
-report/                  Group report materials
 simulation/              Simulation logs and waveforms
 README.md
 CONTRIBUTIONS.md         Ownership and task boundaries
 CONTRIBUTING.md          Branch, commit, review rules
 CODE_OF_CONDUCT.md       Team collaboration rules
-CHANGELOG.md
 ```
 
 ## 4. Danh sách module
