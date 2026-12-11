@@ -1,4 +1,4 @@
-﻿# Bộ xử lý MIPS 32-bit Single-Cycle (Verilog HDL)
+# Bộ xử lý MIPS 32-bit Single-Cycle (Verilog HDL)
 
 Đồ án nhóm môn **Kiến trúc máy tính**: nghiên cứu, thiết kế và mô phỏng bộ xử lý MIPS 32-bit Single-Cycle bằng ngôn ngữ Verilog HDL.
 
@@ -33,19 +33,19 @@ J-type chỉ trình bày lý thuyết, không hiện thực. Không hỗ trợ p
 - Register File read và Data Memory read: combinational.
 - Register File write và Data Memory write: `posedge clk`.
 - Memory truy cập theo word, địa chỉ word-aligned.
-- Công cụ mô phỏng: nhóm chọn **một** trong hai công cụ ModelSim hoặc QuestaSim và ghi phiên bản sử dụng trong `docs/simulation_guide.md`.
+- CI sử dụng **Icarus Verilog 12.0** (`iverilog` và `vvp`) trên GitHub Actions; môi trường CI được ghi nhận trong `simulation/test_results.md`.
 
 Tên port, mã điều khiển và các quy tắc chi tiết được quy định trong `docs/module_interface.md`.
 
 ## 3. Cấu trúc repository
 
 ```text
-.github/                 GitHub issue/PR templates
+.github/                 GitHub issue/PR templates and CI workflow
 src/                     11 RTL modules
-testbench/               Unit testbenches and CPU testbench
+testbench/               Unit testbenches and CPU testbenches
 program/                 Instruction/data initialization files
 docs/                    Architecture and interface specifications
-simulation/              Simulation logs and waveforms
+simulation/              Simulation results and waveform notes
 README.md
 CONTRIBUTIONS.md         Ownership and task boundaries
 CONTRIBUTING.md          Branch, commit, review rules
@@ -87,13 +87,14 @@ Sau đó tạo Pull Request trên GitHub. Người review phải kiểm tra giao
 - [Architecture](docs/architecture.md)
 - [Control signals](docs/control_signals.md)
 - [Simulation guide](docs/simulation_guide.md)
+- [Kết quả kiểm thử](simulation/test_results.md)
 
 ## 8. Trạng thái dự án
 
 - Đã tích hợp 11 module RTL cho MIPS 32-bit Single-Cycle trong phạm vi 8 lệnh nêu tại Mục 1.
-- Đã có testbench riêng cho các module chính, testbench kiểm tra trường hợp biên và testbench tích hợp CPU.
-- GitHub Actions sử dụng Icarus Verilog để biên dịch và chạy toàn bộ danh sách testbench.
+- Đã có 13 testbench: kiểm thử module, trường hợp biên và kiểm thử tích hợp CPU.
+- GitHub Actions sử dụng Icarus Verilog để biên dịch và chạy toàn bộ 13 testbench.
+- Workflow chạy trên commit hiện tại của `main` đã hoàn thành thành công; xem [kết quả CI](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48737679892).
 - Waveform tích hợp được lưu dưới dạng artifact của workflow.
-- Nhánh tích hợp đang được review qua PR; chưa được xem là đã merge vào `main` cho đến khi PR được chấp thuận và merge thành công.
 
 Kết quả CI là bằng chứng mô phỏng cho các ca kiểm thử đã viết, không thay thế formal verification hoặc kiểm chứng trên mọi chương trình MIPS.

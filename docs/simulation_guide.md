@@ -1,13 +1,16 @@
-﻿# Hướng dẫn mô phỏng
+# Hướng dẫn mô phỏng
 
 ## 1. Công cụ mô phỏng
 
-- CI sử dụng **Icarus Verilog** (`iverilog` và `vvp`) trên GitHub Actions.
-- Khi mô phỏng cục bộ, có thể dùng Icarus Verilog, ModelSim hoặc QuestaSim; cần ghi lại phiên bản nếu dùng công cụ khác CI.
+- CI sử dụng **Icarus Verilog 12.0** (`iverilog` và `vvp`) trên GitHub Actions.
+- Workflow CI chạy trên GitHub-hosted runner Ubuntu 26.04.1.
+- Khi mô phỏng cục bộ, có thể dùng Icarus Verilog, ModelSim hoặc QuestaSim; cần ghi lại tên và phiên bản công cụ đã sử dụng nếu khác môi trường CI.
 - Luôn chạy lệnh từ thư mục gốc repository vì các file `$readmemh` dùng đường dẫn tương đối `program/...`.
-- Testbench tích hợp xuất `build/mips_wave.vcd`; CI lưu file này thành artifact `mips-single-cycle-waveform`.
+- Testbench tích hợp `MIPS_Testbench` xuất `build/mips_wave.vcd`; CI lưu file này thành artifact `mips-single-cycle-waveform`.
 
-Lệnh mô phỏng cục bộ một testbench:
+## 2. Mô phỏng một Testbench
+
+Ví dụ chạy testbench tích hợp CPU:
 
 ```bash
 mkdir -p build
@@ -15,33 +18,111 @@ iverilog -g2012 -Wall -s MIPS_Testbench -o build/mips_tb src/*.v testbench/MIPS_
 vvp build/mips_tb
 ```
 
-CI thực thi toàn bộ danh sách testbench trong `.github/workflows/verilog-ci.yml`.
+Chạy testbench tích hợp địa chỉ âm và nhánh lùi:
 
-## 2. Tổ chức mã nguồn và Testbench
+```bash
+iverilog -g2012 -Wall -s MIPS_Addressing_Testbench -o build/addressing_tb src/*.v testbench/MIPS_Addressing_Testbench.v
+vvp build/addressing_tb
+```
+
+Nếu muốn mở waveform bằng GTKWave:
+
+```bash
+gtkwave build/mips_wave.vcd
+```
+
+Waveform chỉ được tạo bởi các testbench có gọi `$dumpfile` và `$dumpvars`. Hiện tại `MIPS_Testbench` là testbench tích hợp xuất file waveform cho CI.
+
+## 3. Chạy toàn bộ Testbench
+
+CI thực thi danh sách testbench trong `.github/workflows/verilog-ci.yml`. Có thể chạy tương đương từ thư mục gốc repository bằng Bash:
+
+```bash
+mkdir -p build
+set -euo pipefail
+
+testbenches=(
+  PC_Testbench
+  Adder_Testbench
+  Sign_Extend_Testbench
+  Branch_Testbench
+  Instruction_Memory_Testbench
+  Register_File_Testbench
+  Data_Memory_Testbench
+  Control_Testbench
+  ALU_Control_Testbench
+  ALU_Testbench
+  Edge_Cases_Testbench
+  MIPS_Testbench
+  MIPS_Addressing_Testbench
+)
+
+for tb in "${testbenches[@]}"; do
+  echo "===== COMPILE: ${tb} ====="
+  iverilog -g2012 -Wall -s "${tb}" -o "build/${tb}" src/*.v "testbench/${tb}.v"
+  echo "===== SIMULATE: ${tb} ====="
+  vvp "build/${tb}"
+done
+```
+
+Nếu một bước compile hoặc simulate thất bại, `set -e` sẽ dừng script tại testbench đó.
+
+## 4. Tổ chức mã nguồn và Testbench
 
 Các file RTL nằm trong `src/`. Các Testbench nằm trong `testbench/`. File khởi tạo bộ nhớ nằm trong `program/`.
 
-## 3. Các nội dung bắt buộc kiểm thử
+Danh sách 13 testbench:
+
+- `PC_Testbench`
+- `Adder_Testbench`
+- `Sign_Extend_Testbench`
+- `Branch_Testbench`
+- `Instruction_Memory_Testbench`
+- `Register_File_Testbench`
+- `Data_Memory_Testbench`
+- `Control_Testbench`
+- `ALU_Control_Testbench`
+- `ALU_Testbench`
+- `Edge_Cases_Testbench`
+- `MIPS_Testbench`
+- `MIPS_Addressing_Testbench`
+
+## 5. Các nội dung bắt buộc kiểm thử
 
 ### Kiểm thử từng module
-- PC: reset and sequential/branch next address.
-- Instruction Memory: address mapping and instruction output.
-- Sign_Extend: positive, zero and negative immediate.
-- Adder: normal and boundary addition.
-- Branch Unit: taken/not-taken and negative offset.
-- Register File: two reads, write enable, `$zero`.
-- ALU: five operations, signed SLT and zero flag.
-- Control Unit: all supported opcodes and unsupported opcode.
-- ALU_Control: all supported funct values and invalid combinations.
-- Data Memory: read/write, independent addresses and alignment.
+
+- PC: reset đồng bộ, cập nhật tuần tự, địa chỉ nhánh tiến/lùi và wraparound 32-bit.
+- Instruction Memory: ánh xạ địa chỉ word, word cuối, vùng chưa khởi tạo, địa chỉ không căn chỉnh và vượt phạm vi.
+- Sign_Extend: immediate dương, 0, âm và các giá trị biên 16-bit.
+- Adder: PC + 4, offset nhánh dương/âm và wraparound 32-bit.
+- Branch Unit: BEQ taken/not-taken, offset âm, offset 0 và biên immediate.
+- Register File: hai cổng đọc, write enable, reset và bảo vệ thanh ghi `$zero`.
+- ALU: ADD, SUB, AND, OR, SLT có dấu, zero flag và giá trị biên.
+- Control Unit: opcode được hỗ trợ, opcode không hỗ trợ và các giá trị X/Z.
+- ALU_Control: các funct được hỗ trợ và tổ hợp điều khiển không hợp lệ.
+- Data Memory: đọc/ghi, địa chỉ word-aligned, địa chỉ cuối và địa chỉ vượt phạm vi.
 
 ### Kiểm thử toàn CPU
-Chạy một chương trình kiểm thử đủ tám lệnh được hỗ trợ, sau đó kiểm tra kết quả thanh ghi, bộ nhớ và PC.
 
-## 4. Lấy mẫu tín hiệu và tránh race condition
+- Kiểm tra 5 lệnh R-type: ADD, SUB, AND, OR và SLT.
+- Kiểm tra SW và LW.
+- Kiểm tra BEQ taken và not-taken.
+- Kiểm tra PC, instruction và kết quả kiến trúc sau từng lệnh.
+- Kiểm tra LW/SW với immediate âm.
+- Kiểm tra BEQ nhánh lùi, gồm cả trường hợp taken và not-taken.
+
+## 6. Lấy mẫu tín hiệu và tránh race condition
 
 Với thao tác ghi đồng bộ, chỉ lấy mẫu trạng thái sau cạnh clock tác động và một khoảng trễ nhỏ trong Testbench, hoặc tại pha lấy mẫu tiếp theo. Tránh race condition với nonblocking assignment của DUT.
 
-## 5. File khởi tạo bộ nhớ
+Trong testbench tích hợp CPU, lấy mẫu `PC` và `instruction` trước cạnh lên để xác định đúng lệnh đang thực thi; sau cạnh lên và một khoảng trễ nhỏ, kiểm tra `PC` kế tiếp cùng trạng thái thanh ghi/bộ nhớ đã cập nhật.
+
+## 7. File khởi tạo bộ nhớ
 
 Sử dụng đường dẫn tương đối từ thư mục làm việc của simulator. Không ghi cứng đường dẫn tuyệt đối phụ thuộc vào máy cá nhân. Trước khi sử dụng `$readmemh`, cần thống nhất và ghi rõ thư mục làm việc.
+
+Instruction Memory và Data Memory khởi tạo toàn bộ 256 word về 0 trước khi nạp nội dung từ file `.mem`. Vì các file khởi tạo hiện có ít dòng hơn độ sâu 256 word, Icarus Verilog có thể phát cảnh báo `$readmemh: Not enough words`. Đây là cảnh báo về số lượng từ được nạp, không phải lỗi compile/simulation; các word chưa được ghi đè vẫn giữ giá trị 0 theo vòng lặp khởi tạo trong RTL.
+
+## 8. Kết quả mô phỏng
+
+Kết quả của lần chạy CI trên `main`, bao gồm danh sách testbench, các nội dung đã kiểm tra và cảnh báo được ghi nhận, được tổng hợp tại [simulation/test_results.md](../simulation/test_results.md).
