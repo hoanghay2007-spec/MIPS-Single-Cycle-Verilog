@@ -70,6 +70,7 @@ testbenches=(
   Edge_Cases_Testbench
   MIPS_Testbench
   MIPS_Addressing_Testbench
+  MIPS_SampleProgram_Testbench
 )
 
 for tb in "${testbenches[@]}"; do
@@ -86,7 +87,7 @@ Nếu một bước compile hoặc simulate thất bại, `set -e` sẽ dừng s
 
 Các file RTL nằm trong `src/`. Các Testbench nằm trong `testbench/`. File khởi tạo bộ nhớ nằm trong `program/`.
 
-Danh sách 14 testbench:
+Danh sách 14 testbench (danh sách lệnh Bash bên trên cũng chạy đủ 14 testbench):
 
 - `PC_Testbench`
 - `Adder_Testbench`
