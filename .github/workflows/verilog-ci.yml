@@ -1,25 +1,46 @@
 name: Verilog Simulation
+
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main, "integration/**"]
+
 jobs:
   simulate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Lấy mã nguồn
         uses: actions/checkout@v4
-      - name: Install Icarus Verilog
+
+      - name: Cài đặt Icarus Verilog
         run: |
           sudo apt-get update
           sudo apt-get install -y iverilog
-      - name: Compile integration testbench
+
+      - name: Biên dịch và chạy toàn bộ testbench
         run: |
+          set -euo pipefail
           mkdir -p build
-          iverilog -g2012 -Wall -s MIPS_Testbench -o build/mips_tb src/*.v testbench/MIPS_Testbench.v
-      - name: Run integration simulation
-        run: vvp build/mips_tb
+          testbenches=(
+            PC_Testbench
+            Adder_Testbench
+            Sign_Extend_Testbench
+            Branch_Testbench
+            Instruction_Memory_Testbench
+            Control_Testbench
+            ALU_Control_Testbench
+            ALU_Testbench
+            Edge_Cases_Testbench
+            MIPS_Testbench
+          )
+          for tb in "${testbenches[@]}"; do
+            echo "===== BIÊN DỊCH: ${tb} ====="
+            iverilog -g2012 -Wall -s "${tb}" -o "build/${tb}" src/*.v "testbench/${tb}.v"
+            echo "===== MÔ PHỎNG: ${tb} ====="
+            vvp "build/${tb}"
+          done
+
       - name: Lưu waveform kiểm thử tích hợp
         if: always()
         uses: actions/upload-artifact@v4
@@ -27,8 +48,3 @@ jobs:
           name: mips-single-cycle-waveform
           path: build/mips_wave.vcd
           if-no-files-found: warn
-      - name: Compile edge-case testbench
-        run: |
-          iverilog -g2012 -Wall -s Edge_Cases_Testbench -o build/edge_tb src/*.v testbench/Edge_Cases_Testbench.v
-      - name: Run edge-case simulation
-        run: vvp build/edge_tb
