@@ -223,6 +223,7 @@ module ALU_Testbench;
         $display("==================================");
 
         // Kết thúc quá trình mô phỏng.
+        if (fail_count != 0) $fatal(1, "ALU testbench failed: %0d failure(s)", fail_count);
         $finish;
     end
 
