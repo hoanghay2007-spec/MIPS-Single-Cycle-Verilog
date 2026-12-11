@@ -6,15 +6,15 @@
 |---|---|
 | Repository | `hoanghay2007-spec/MIPS-Single-Cycle-Verilog` |
 | Branch | `main` |
-| Commit được kiểm thử | `0b7ba9039a5ac6da921a9cff728d766cfca30795` |
+| Commit được kiểm thử | `abfb58789538bf839edbbfb085db95b35b8c9236` |
 | Workflow | `Verilog Simulation` |
-| Run | [GitHub Actions #63](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196) |
+| Run | [GitHub Actions #65](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151) |
 | Kết quả workflow | **Success** |
 | Hệ điều hành runner | Ubuntu 26.04.1 |
 | Simulator | Icarus Verilog 12.0 (`iverilog`, `vvp`) |
 | Waveform artifact | [mips-single-cycle-waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48737679892/artifacts/16497702876) |
 
-Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, compile và simulate 14 testbench; ba waveform artifact được upload thành công: [CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498875629), [địa chỉ âm/nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16499070169), [chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498254041).
+Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, compile và simulate 14 testbench; ba waveform artifact được upload thành công: [CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147), [địa chỉ âm/nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548), [chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737).
 
 ## 2. Danh sách Testbench
 
@@ -81,7 +81,7 @@ Cảnh báo xuất hiện ở Instruction Memory và Data Memory vì file khởi
 
 Đây vẫn là điểm có thể cải thiện về độ sạch của log: nhóm có thể cân nhắc khai báo rõ phạm vi nạp trong `$readmemh` hoặc bổ sung file khởi tạo đủ độ sâu, nhưng chỉ thực hiện sau khi kiểm tra tính tương thích với simulator được dùng.
 
-## 5. Waveform artifacts\n\n- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498875629)\n- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16499070169)\n- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740046196/artifacts/16498254041)\n\n## 6. Phạm vi và giới hạn của kết quả
+## 5. Waveform artifacts\n\n- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147)\n- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548)\n- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737)\n\n## 6. Phạm vi và giới hạn của kết quả
 
 - Đây là directed simulation (mô phỏng theo các ca kiểm thử được thiết kế), không phải formal verification.
 - Kết quả PASS chỉ xác nhận các tình huống đã có trong 13 testbench.
