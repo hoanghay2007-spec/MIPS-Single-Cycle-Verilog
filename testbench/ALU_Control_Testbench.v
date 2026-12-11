@@ -55,6 +55,28 @@ module ALU_Control_Testbench;
         end
     endtask
 
+    // Mô hình tham chiếu độc lập theo docs/control_signals.md Mục 3.
+    function [3:0] spec_alu_ctrl;
+        input [1:0] op_in;
+        input [5:0] fn_in;
+        begin
+            if (op_in === 2'b00)
+                spec_alu_ctrl = 4'b0000;
+            else if (op_in === 2'b01)
+                spec_alu_ctrl = 4'b0001;
+            else if (op_in === 2'b10) begin
+                if (fn_in === 6'b100000)      spec_alu_ctrl = 4'b0000;
+                else if (fn_in === 6'b100010) spec_alu_ctrl = 4'b0001;
+                else if (fn_in === 6'b100100) spec_alu_ctrl = 4'b0010;
+                else if (fn_in === 6'b100101) spec_alu_ctrl = 4'b0011;
+                else if (fn_in === 6'b101010) spec_alu_ctrl = 4'b0100;
+                else                          spec_alu_ctrl = 4'b1111;
+            end
+            else
+                spec_alu_ctrl = 4'b1111;
+        end
+    endfunction
+
     task check_exhaustive_256;
         integer op_i;
         integer fn_i;
@@ -69,21 +91,7 @@ module ALU_Control_Testbench;
                     alu_op = test_op;
                     funct  = test_fn;
                     #10;
-                    case (test_op)
-                        2'b00: exp_ctrl = 4'b0000;
-                        2'b01: exp_ctrl = 4'b0001;
-                        2'b10: begin
-                            case (test_fn)
-                                6'b100000: exp_ctrl = 4'b0000;
-                                6'b100010: exp_ctrl = 4'b0001;
-                                6'b100100: exp_ctrl = 4'b0010;
-                                6'b100101: exp_ctrl = 4'b0011;
-                                6'b101010: exp_ctrl = 4'b0100;
-                                default:   exp_ctrl = 4'b1111;
-                            endcase
-                        end
-                        default: exp_ctrl = 4'b1111;
-                    endcase
+                    exp_ctrl = spec_alu_ctrl(test_op, test_fn);
 
                     if (alu_control !== exp_ctrl) begin
                         $display("FAIL EXHAUSTIVE: ALUOp=%b Funct=%b | Exp=%b Got=%b",
@@ -153,10 +161,15 @@ module ALU_Control_Testbench;
         run_test(2'b10, 6'b100000, 4'b0000, "Valid funct before invalid");
         run_test(2'b10, 6'b111111, 4'b1111, "Invalid funct after valid");
 
-        // TEST 13-15: Kiểm tra đầu vào 4 trạng thái X/Z.
+        // TEST 13-20: Kiểm tra đầu vào 4 trạng thái X/Z và partial-X/partial-Z.
         run_test(2'bxx, 6'b100000, 4'b1111, "Unknown ALUOp X");
         run_test(2'b10, 6'bxxxxxx, 4'b1111, "R-type Unknown funct X");
         run_test(2'b10, 6'bzzzzzz, 4'b1111, "R-type High-Z funct Z");
+        run_test(2'b1x, 6'b100000, 4'b1111, "Partial-X ALUOp 1x");
+        run_test(2'b0x, 6'bxxxxxx, 4'b1111, "Partial-X ALUOp 0x");
+        run_test(2'b1z, 6'b100000, 4'b1111, "Partial-Z ALUOp 1z");
+        run_test(2'b10, 6'b10000x, 4'b1111, "R-type Partial-X funct");
+        run_test(2'b10, 6'b10000z, 4'b1111, "R-type Partial-Z funct");
 
         // Duyệt vét cạn toàn bộ 256 tổ hợp (alu_op, funct).
         check_exhaustive_256;

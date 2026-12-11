@@ -40,6 +40,8 @@ module Control_Testbench;
         input [8*40-1:0] test_name;
         reg   [8:0]      actual_vec;
         reg   [8:0]      expected_vec;
+        reg              mismatch;
+        reg              is_dontcare_rd_m2r;
 
         begin
             opcode = test_opcode;
@@ -47,8 +49,19 @@ module Control_Testbench;
 
             actual_vec   = {reg_dst, alu_src, mem_to_reg, reg_write, mem_read, mem_write, branch, alu_op};
             expected_vec = {exp_reg_dst, exp_alu_src, exp_mem_to_reg, exp_reg_write, exp_mem_read, exp_mem_write, exp_branch, exp_alu_op};
+            is_dontcare_rd_m2r = (test_opcode === 6'b101011) || (test_opcode === 6'b000100);
 
-            if (actual_vec !== expected_vec) begin
+            if (is_dontcare_rd_m2r) begin
+                mismatch = (reg_dst === 1'bx) || (reg_dst === 1'bz) ||
+                           (mem_to_reg === 1'bx) || (mem_to_reg === 1'bz) ||
+                           ({alu_src, reg_write, mem_read, mem_write, branch, alu_op} !==
+                            {exp_alu_src, exp_reg_write, exp_mem_read, exp_mem_write, exp_branch, exp_alu_op});
+            end
+            else begin
+                mismatch = (actual_vec !== expected_vec);
+            end
+
+            if (mismatch) begin
                 $display(
                     "FAIL: %0s | opcode=%b | exp={rd=%b as=%b m2r=%b rw=%b mr=%b mw=%b br=%b op=%b} | got={rd=%b as=%b m2r=%b rw=%b mr=%b mw=%b br=%b op=%b}",
                     test_name, test_opcode,
@@ -112,7 +125,7 @@ module Control_Testbench;
                         end
                     end
                 end
-                $display("INFO: Completed exhaustive 64-opcode sweep (4 supported + 24 Hamming-1 + 36 other invalid).");
+                $display("INFO: Completed exhaustive 64-opcode sweep (4 supported + 20 unsupported Hamming-1 + 40 other invalid).");
             end
         endtask
 
