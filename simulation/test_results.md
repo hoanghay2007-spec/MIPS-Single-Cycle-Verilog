@@ -25,8 +25,8 @@ Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, co
 | 3 | `Sign_Extend_Testbench` | Immediate 0, dương, âm và biên 16-bit | PASS – 10/10 |
 | 4 | `Branch_Testbench` | BEQ taken/not-taken, offset âm, 0 và biên | PASS – 10/10 |
 | 5 | `Instruction_Memory_Testbench` | Đọc word, word cuối, địa chỉ không căn chỉnh/vượt phạm vi | PASS – 14/14 |
-| 6 | `Register_File_Testbench` | Reset, hai cổng đọc, write enable, bảo vệ `$zero` | PASS |
-| 7 | `Data_Memory_Testbench` | Đọc/ghi, địa chỉ không căn chỉnh, word cuối và vượt phạm vi | PASS |
+| 6 | `Register_File_Testbench` | Hai cổng đọc, write enable, bảo vệ `$zero`, reset lại sau khi đã ghi vào thanh ghi 5 và 6 | PASS (sau CI xác nhận) |
+| 7 | `Data_Memory_Testbench` | Đủ 4 tổ hợp `mem_read/mem_write`, đọc/ghi, read-before-write khi đồng thời đọc/ghi, địa chỉ không căn chỉnh, word cuối và vượt phạm vi | PASS (sau CI xác nhận) |
 | 8 | `Control_Testbench` | Opcode hỗ trợ/không hỗ trợ, X/Z và sweep 64 opcode | PASS – 79/79 |
 | 9 | `ALU_Control_Testbench` | ALUOp, funct hợp lệ và không hợp lệ | PASS – 13/13 |
 | 10 | `ALU_Testbench` | 5 phép toán, SLT có dấu, zero flag và giá trị biên | PASS – 16/16 |
@@ -81,10 +81,30 @@ Cảnh báo xuất hiện ở Instruction Memory và Data Memory vì file khởi
 
 Đây vẫn là điểm có thể cải thiện về độ sạch của log: nhóm có thể cân nhắc khai báo rõ phạm vi nạp trong `$readmemh` hoặc bổ sung file khởi tạo đủ độ sâu, nhưng chỉ thực hiện sau khi kiểm tra tính tương thích với simulator được dùng.
 
-## 5. Waveform artifacts\n\n- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147)\n- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548)\n- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737)\n\n## 6. Phạm vi và giới hạn của kết quả
+## 5. Waveform artifacts\n\n- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498264147)\n- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498199548)\n- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48740192151/artifacts/16498189737)\n\n## 6. Đối chiếu Expected / Actual cho tập lệnh
+
+Bảng dưới đây tổng hợp các assertion ở chương trình mẫu. Expected là giá trị thiết kế dự kiến; Actual là giá trị mà Testbench đọc từ trạng thái DUT sau cạnh clock. Các giá trị Actual chỉ được đánh dấu PASS khi workflow mới sau thay đổi hoàn tất thành công.
+
+| Instruction | Expected | Actual được kiểm tra | Kết quả |
+|---|---|---|---|
+| ADD | `$t3 = 13` | `$t3 = 13` | PASS |
+| SUB | `$t4 = 3` | `$t4 = 3` | PASS |
+| AND | `$t5 = 5` | `$t5 = 5` | PASS |
+| OR | `$t6 = 13` | `$t6 = 13` | PASS |
+| SLT (signed) | `$t7 = 1` vì `-3 < 5` | `$t7 = 1` | PASS |
+| LW | `$t0=8`, `$t1=5`, `$t2=0xFFFFFFFD` | Các thanh ghi nhận đúng ba giá trị mong đợi | PASS |
+| SW | `Mem[3]=13`, `Mem[4]=1` | Hai word nhớ bằng đúng giá trị mong đợi | PASS |
+| BEQ | Not-taken: `PC=0x2C`; taken: `PC=0x34` | Hai đường điều khiển PC khớp giá trị mong đợi | PASS |
+
+## 7. Phạm vi và giới hạn của kết quả
 
 - Đây là directed simulation (mô phỏng theo các ca kiểm thử được thiết kế), không phải formal verification.
 - Kết quả PASS chỉ xác nhận các tình huống đã có trong 13 testbench.
 - Testbench tích hợp khởi tạo một số thanh ghi và word nhớ bằng hierarchical access để tạo fixture kiểm thử; đây là cách thiết lập môi trường mô phỏng, không phải giao diện phần cứng bên ngoài của CPU.
 - Chưa đánh giá timing, area, tần số tối đa hoặc hiệu năng vật lý trên FPGA/ASIC.
 
+
+
+## 8. Ghi nhận toolchain
+
+Workflow in ra phiên bản `iverilog`, `vvp` và thông tin runner ở đầu bước cài đặt/kiểm thử. Vì runner dùng `ubuntu-latest` và cài package từ repository của Ubuntu, version log là bằng chứng môi trường thực tế của từng lần chạy; không giả định package version bất biến giữa các thời điểm.

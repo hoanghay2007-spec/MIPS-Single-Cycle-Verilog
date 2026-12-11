@@ -17,6 +17,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y iverilog
+          echo '===== TOOLCHAIN VERSIONS ====='
+          iverilog -V 2>&1 | head -n 2
+          vvp -V 2>&1 | head -n 2
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner Image: $ImageOS"
 
       - name: Compile and run all testbenches
         run: |
