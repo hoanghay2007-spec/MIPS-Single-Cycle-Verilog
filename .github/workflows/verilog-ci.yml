@@ -1,0 +1,52 @@
+name: Verilog Simulation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "integration/**"]
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Biên dịch và chạy toàn bộ testbench
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          testbenches=(
+            PC_Testbench
+            Adder_Testbench
+            Sign_Extend_Testbench
+            Branch_Testbench
+            Instruction_Memory_Testbench
+            Register_File_Testbench
+            Data_Memory_Testbench
+            Control_Testbench
+            ALU_Control_Testbench
+            ALU_Testbench
+            Edge_Cases_Testbench
+            MIPS_Testbench
+          )
+          for tb in "${testbenches[@]}"; do
+            echo "===== BIÊN DỊCH: ${tb} ====="
+            iverilog -g2012 -Wall -s "${tb}" -o "build/${tb}" src/*.v "testbench/${tb}.v"
+            echo "===== MÔ PHỎNG: ${tb} ====="
+            vvp "build/${tb}"
+          done
+
+      - name: Lưu waveform kiểm thử tích hợp
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mips-single-cycle-waveform
+          path: build/mips_wave.vcd
+          if-no-files-found: warn

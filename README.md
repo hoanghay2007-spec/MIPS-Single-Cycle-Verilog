@@ -45,13 +45,11 @@ src/                     11 RTL modules
 testbench/               Unit testbenches and CPU testbench
 program/                 Instruction/data initialization files
 docs/                    Architecture and interface specifications
-report/                  Group report materials
 simulation/              Simulation logs and waveforms
 README.md
 CONTRIBUTIONS.md         Ownership and task boundaries
 CONTRIBUTING.md          Branch, commit, review rules
 CODE_OF_CONDUCT.md       Team collaboration rules
-CHANGELOG.md
 ```
 
 ## 4. Danh sách module
@@ -92,4 +90,10 @@ Sau đó tạo Pull Request trên GitHub. Người review phải kiểm tra giao
 
 ## 8. Trạng thái dự án
 
-Repository đang ở giai đoạn khởi tạo. Các file RTL và Testbench hiện là file khung, chưa phải phần hiện thực hoàn chỉnh. Một module chỉ được xem là hoàn thành khi đã có code, biên dịch thành công và vượt qua các kiểm thử.
+- Đã tích hợp 11 module RTL cho MIPS 32-bit Single-Cycle trong phạm vi 8 lệnh nêu tại Mục 1.
+- Đã có testbench riêng cho các module chính, testbench kiểm tra trường hợp biên và testbench tích hợp CPU.
+- GitHub Actions sử dụng Icarus Verilog để biên dịch và chạy toàn bộ danh sách testbench.
+- Waveform tích hợp được lưu dưới dạng artifact của workflow.
+- Nhánh tích hợp đang được review qua PR; chưa được xem là đã merge vào `main` cho đến khi PR được chấp thuận và merge thành công.
+
+Kết quả CI là bằng chứng mô phỏng cho các ca kiểm thử đã viết, không thay thế formal verification hoặc kiểm chứng trên mọi chương trình MIPS.

@@ -119,6 +119,7 @@ module ALU_Control_Testbench;
 
         $display("==============================================");
 
+        if (fail_count != 0) $fatal(1, "ALU_Control testbench failed: %0d failure(s)", fail_count);
         $finish;
     end
 
