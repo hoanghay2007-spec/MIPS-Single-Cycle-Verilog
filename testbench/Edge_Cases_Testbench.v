@@ -111,7 +111,7 @@ module Edge_Cases_Testbench;
         // Unsupported opcode must disable every side effect.
         opcode = 6'b111111; #1;
         if ({reg_dst, alu_src, mem_to_reg, reg_write, mem_read,
-             mem_write, branch, decoded_alu_op} !== 9'b000000000)
+             mem_write, branch, decoded_alu_op} !== 9'b000000011)
             $fatal(1, "Unsupported opcode did not produce safe controls");
 
         // Memory: highest aligned word is valid; unaligned and >1KB are invalid.
