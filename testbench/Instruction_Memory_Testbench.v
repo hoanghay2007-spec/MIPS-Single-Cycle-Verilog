@@ -43,6 +43,8 @@ module Instruction_Memory_Testbench;
         fail_count = 0;
         address    = 32'h00000000;
 
+        // Chờ khởi tạo bộ nhớ của DUT hoàn tất trước khi ghi dữ liệu kiểm thử.
+        #1;
         // Nạp mã lệnh MIPS chuẩn vào bộ nhớ để kiểm thử độc lập
         uut.memory[0]   = 32'h012A4020; // 0x00000000: add $t0, $t1, $t2
         uut.memory[1]   = 32'h8D280004; // 0x00000004: lw  $t0, 4($t1)
