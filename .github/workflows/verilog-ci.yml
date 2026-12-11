@@ -28,6 +28,8 @@ jobs:
             Sign_Extend_Testbench
             Branch_Testbench
             Instruction_Memory_Testbench
+            Register_File_Testbench
+            Data_Memory_Testbench
             Control_Testbench
             ALU_Control_Testbench
             ALU_Testbench
