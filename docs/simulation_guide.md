@@ -1,15 +1,21 @@
 ﻿# Hướng dẫn mô phỏng
 
-## 1. Thống nhất công cụ mô phỏng
+## 1. Công cụ mô phỏng
 
-Tài liệu dự án đề xuất ModelSim hoặc QuestaSim. Nhóm phải chọn một công cụ và ghi lại các thông tin sau:
-- Tên công cụ và phiên bản.
-- Lệnh hoặc script biên dịch.
-- Lệnh chạy mô phỏng.
-- Lệnh xuất waveform hoặc công cụ xem waveform.
-- Thư mục làm việc được sử dụng khi khởi tạo bộ nhớ.
+- CI sử dụng **Icarus Verilog** (`iverilog` và `vvp`) trên GitHub Actions.
+- Khi mô phỏng cục bộ, có thể dùng Icarus Verilog, ModelSim hoặc QuestaSim; cần ghi lại phiên bản nếu dùng công cụ khác CI.
+- Luôn chạy lệnh từ thư mục gốc repository vì các file `$readmemh` dùng đường dẫn tương đối `program/...`.
+- Testbench tích hợp xuất `build/mips_wave.vcd`; CI lưu file này thành artifact `mips-single-cycle-waveform`.
 
-Không để mỗi thành viên sử dụng một cấu hình mô phỏng khác nhau mà không ghi lại trong tài liệu.
+Lệnh mô phỏng cục bộ một testbench:
+
+```bash
+mkdir -p build
+iverilog -g2012 -Wall -s MIPS_Testbench -o build/mips_tb src/*.v testbench/MIPS_Testbench.v
+vvp build/mips_tb
+```
+
+CI thực thi toàn bộ danh sách testbench trong `.github/workflows/verilog-ci.yml`.
 
 ## 2. Tổ chức mã nguồn và Testbench
 
