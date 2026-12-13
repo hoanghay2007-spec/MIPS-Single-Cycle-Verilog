@@ -70,7 +70,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: testbench-simulation-logs
-          path: build/logs/
+          path: build/logs/*.log
           if-no-files-found: warn
 
       - name: Upload integration waveform
