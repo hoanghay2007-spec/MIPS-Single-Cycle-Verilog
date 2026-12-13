@@ -55,12 +55,70 @@ module ALU_Control_Testbench;
         end
     endtask
 
+    // Mô hình tham chiếu độc lập (golden oracle) theo bảng control_signals.md,
+    // không dùng chung cấu trúc case của DUT để tránh lặp lại lỗi thiết kế.
+    function [3:0] spec_alu_ctrl;
+        input [1:0] op;
+        input [5:0] fn;
+        begin
+            if (op === 2'b00)
+                spec_alu_ctrl = 4'b0000;
+            else if (op === 2'b01)
+                spec_alu_ctrl = 4'b0001;
+            else if (op === 2'b10) begin
+                if (fn === 6'b100000)      spec_alu_ctrl = 4'b0000;
+                else if (fn === 6'b100010) spec_alu_ctrl = 4'b0001;
+                else if (fn === 6'b100100) spec_alu_ctrl = 4'b0010;
+                else if (fn === 6'b100101) spec_alu_ctrl = 4'b0011;
+                else if (fn === 6'b101010) spec_alu_ctrl = 4'b0100;
+                else                       spec_alu_ctrl = 4'b1111;
+            end
+            else
+                spec_alu_ctrl = 4'b1111;
+        end
+    endfunction
+
+    // Vòng lặp vét cạn toàn bộ 4 x 64 = 256 tổ hợp (alu_op, funct).
+    task check_exhaustive_256;
+        integer op_idx;
+        integer fn_idx;
+        reg [1:0] cur_op;
+        reg [5:0] cur_fn;
+        reg [3:0] expected;
+        begin
+            for (op_idx = 0; op_idx < 4; op_idx = op_idx + 1) begin
+                for (fn_idx = 0; fn_idx < 64; fn_idx = fn_idx + 1) begin
+                    cur_op = op_idx[1:0];
+                    cur_fn = fn_idx[5:0];
+                    expected = spec_alu_ctrl(cur_op, cur_fn);
+
+                    alu_op = cur_op;
+                    funct  = cur_fn;
+                    #10;
+
+                    if (alu_control !== expected) begin
+                        $display(
+                            "FAIL: Exhaustive | ALUOp=%b Funct=%b | Expected=%b Actual=%b",
+                            cur_op, cur_fn, expected, alu_control
+                        );
+                        fail_count = fail_count + 1;
+                    end
+                    else begin
+                        pass_count = pass_count + 1;
+                    end
+                end
+            end
+            $display("INFO: Completed exhaustive 256 (alu_op, funct) check.");
+        end
+    endtask
+
     initial begin
-        // Khởi tạo giá trị ban đầu.
-        alu_op     = 2'b00;
+        // Khởi tạo giá trị khác vector đầu tiên và chờ #1 để tạo sự kiện rõ ràng tại t = 0.
+        alu_op     = 2'b11;
         funct      = 6'b000000;
         pass_count = 0;
         fail_count = 0;
+        #1;
 
         $display("==============================================");
         $display("       ALU CONTROL TESTBENCH START");
@@ -103,6 +161,19 @@ module ALU_Control_Testbench;
         // Đảm bảo đầu ra không giữ lại mã phép toán trước đó.
         run_test(2'b10, 6'b100000, 4'b0000, "Valid funct before invalid");
         run_test(2'b10, 6'b111111, 4'b1111, "Invalid funct after valid");
+
+        // TEST 13: Kiểm tra 8 vector 4 trạng thái (X/Z và partial-X/Z).
+        run_test(2'bxx, 6'b100000, 4'b1111, "X ALUOp -> 1111");
+        run_test(2'b10, 6'bxxxxxx, 4'b1111, "X funct -> 1111");
+        run_test(2'b10, 6'bzzzzzz, 4'b1111, "Z funct -> 1111");
+        run_test(2'b1x, 6'b100000, 4'b1111, "Partial-X ALUOp 1x -> 1111");
+        run_test(2'b0x, 6'bxxxxxx, 4'b1111, "Partial-X ALUOp 0x -> 1111");
+        run_test(2'b1z, 6'b100000, 4'b1111, "Partial-Z ALUOp 1z -> 1111");
+        run_test(2'b10, 6'b10000x, 4'b1111, "Partial-X funct 10000x -> 1111");
+        run_test(2'b10, 6'b10000z, 4'b1111, "Partial-Z funct 10000z -> 1111");
+
+        // TEST 14: Vét cạn toàn bộ 256 tổ hợp (alu_op, funct) với oracle độc lập.
+        check_exhaustive_256;
 
         // In tổng kết.
         $display("==============================================");

@@ -139,12 +139,15 @@ module Edge_Cases_Testbench;
             $fatal(1, "Out-of-range write modified valid memory");
 
         // Unsupported instructions must not cause architectural register writes.
+        // Preload non-zero sentinels to distinguish blocked writes from zero overwrites.
         @(posedge clk); #1; top_reset = 0;
+        top_edge_dut.u_regfile.registers[3] = 32'hA5A5A5A5;
+        top_edge_dut.u_regfile.registers[4] = 32'h5A5A5A5A;
         @(posedge clk); #1;
-        if (top_edge_dut.u_regfile.registers[3] !== 32'b0)
+        if (top_edge_dut.u_regfile.registers[3] !== 32'hA5A5A5A5)
             $fatal(1, "Unsupported R-type funct caused a register write");
         @(posedge clk); #1;
-        if (top_edge_dut.u_regfile.registers[4] !== 32'b0)
+        if (top_edge_dut.u_regfile.registers[4] !== 32'h5A5A5A5A)
             $fatal(1, "Unsupported opcode caused a register write");
 
         // Register-file reset, dual read ports, RegWrite gating, and immutable $zero.
