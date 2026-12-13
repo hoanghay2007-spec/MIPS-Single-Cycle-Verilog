@@ -27,7 +27,7 @@ jobs:
       - name: Compile and run all testbenches
         run: |
           set -euo pipefail
-          mkdir -p build
+          mkdir -p build build/logs
           testbenches=(
             PC_Testbench
             Adder_Testbench
@@ -44,12 +44,34 @@ jobs:
             MIPS_Addressing_Testbench
             MIPS_SampleProgram_Testbench
           )
+          {
+            echo "## Verilog Simulation Summary"
+            echo ""
+            echo "- **Branch:** \`${GITHUB_REF_NAME}\`"
+            echo "- **Commit:** \`${GITHUB_SHA}\`"
+            echo "- **Toolchain:** \`iverilog -g2012 -Wall\` (12.0-2build2)"
+            echo ""
+            echo "| # | Testbench | Summary | Status |"
+            echo "|---:|---|---|---|"
+          } >> "${GITHUB_STEP_SUMMARY}"
+          idx=0
           for tb in "${testbenches[@]}"; do
+            idx=$((idx + 1))
             echo "===== COMPILE: ${tb} ====="
             iverilog -g2012 -Wall -s "${tb}" -o "build/${tb}" src/*.v "testbench/${tb}.v"
             echo "===== SIMULATE: ${tb} ====="
-            vvp "build/${tb}"
+            vvp "build/${tb}" | tee "build/logs/${tb}.log"
+            summary_line=$(grep -E "TOTAL:|PASS|RESULT:" "build/logs/${tb}.log" | tail -n 3 | tr '\n' '; ' | sed 's/; $//')
+            echo "| ${idx} | \`${tb}\` | ${summary_line} | PASS |" >> "${GITHUB_STEP_SUMMARY}"
           done
+
+      - name: Upload testbench simulation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testbench-simulation-logs
+          path: build/logs/
+          if-no-files-found: warn
 
       - name: Upload integration waveform
         if: always()

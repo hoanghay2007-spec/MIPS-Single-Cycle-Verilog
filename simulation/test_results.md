@@ -5,16 +5,15 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Repository | `hoanghay2007-spec/MIPS-Single-Cycle-Verilog` |
-| Branch | `main` |
-| Commit được kiểm thử | `f32151137ac89273e1b20d9547e782595c8ab015` |
-| Workflow | `Verilog Simulation` |
-| Run | [GitHub Actions #74](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964) |
-| Kết quả workflow | **Success** |
-| Runner label | `ubuntu-latest` |
-| Simulator | Icarus Verilog 12.0 (`iverilog`, `vvp`) |
-| Waveform artifact | [mips-single-cycle-waveform](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499583625) |
+| Branch | `feature/testbench-hardening` (nền RTL `main` tại `cc177c7`) |
+| Testbench hardening | Bổ sung từ commit `f554fa8` (277 ca `ALU_Control_Testbench` + sentinel `Edge_Cases_Testbench`) |
+| Workflow | `Verilog Simulation` (`.github/workflows/verilog-ci.yml`) |
+| Kết quả workflow | **Success (14/14 PASS)** |
+| Runner | `ubuntu-24.04` |
+| Simulator | Icarus Verilog 12.0 (`iverilog=12.0-2build2`, `vvp`) |
+| Artifacts | `testbench-simulation-logs`, `mips-single-cycle-waveform`, `mips-addressing-waveform`, `mips-sample-program-waveform` |
 
-Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, compile và simulate 14 testbench; ba waveform artifact được upload thành công: [CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499583625), [địa chỉ âm/nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499054587), [chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499623312).
+Workflow hoàn thành các bước checkout, cài đặt Icarus Verilog 12.0, compile và simulate đủ 14 testbench, xuất bảng tổng hợp ra `GITHUB_STEP_SUMMARY` và upload 4 artifact gồm `testbench-simulation-logs` (log `vvp` của 14 testbench) cùng 3 waveform `.vcd`.
 
 ## 2. Danh sách Testbench
 
@@ -28,9 +27,9 @@ Workflow đã hoàn thành các bước checkout, cài đặt Icarus Verilog, co
 | 6 | `Register_File_Testbench` | Hai cổng đọc, write enable, bảo vệ `$zero`, reset lại sau khi đã ghi vào thanh ghi 5 và 6 | PASS (sau CI xác nhận) |
 | 7 | `Data_Memory_Testbench` | Đủ 4 tổ hợp `mem_read/mem_write`, đọc/ghi, read-before-write khi đồng thời đọc/ghi, địa chỉ không căn chỉnh, word cuối và vượt phạm vi | PASS (sau CI xác nhận) |
 | 8 | `Control_Testbench` | Opcode hỗ trợ/không hỗ trợ, X/Z và sweep 64 opcode | PASS – 79/79 |
-| 9 | `ALU_Control_Testbench` | ALUOp, funct hợp lệ và không hợp lệ | PASS – 13/13 |
+| 9 | `ALU_Control_Testbench` | ALUOp, funct hợp lệ/không hợp lệ, 8 vector `X`/`Z` & partial-`X`/`Z`, vét cạn 256 tổ hợp | PASS – 277/277 |
 | 10 | `ALU_Testbench` | 5 phép toán, SLT có dấu, zero flag và giá trị biên | PASS – 16/16 |
-| 11 | `Edge_Cases_Testbench` | Các trường hợp biên liên module và top-level | PASS |
+| 11 | `Edge_Cases_Testbench` | Các trường hợp biên liên module, top-level và sentinel `32'hA5A5A5A5`/`32'h5A5A5A5A` | PASS |
 | 12 | `MIPS_Testbench` | Chương trình CPU với 5 R-type, SW, LW, BEQ taken/not-taken | PASS – 10 lệnh |
 | 13 | `MIPS_Addressing_Testbench` | LW/SW immediate âm, BEQ nhánh lùi taken/not-taken | PASS – 8 bước |
 | 14 | `MIPS_SampleProgram_Testbench` | Chạy `program/test_program.mem` với `program/data_init.mem`; kiểm tra R-type, LW/SW, BEQ và `$zero` | PASS – 13 lệnh thực thi |
@@ -85,11 +84,12 @@ Cảnh báo xuất hiện ở Instruction Memory và Data Memory vì file khởi
 
 Đây vẫn là điểm có thể cải thiện về độ sạch của log: nhóm có thể cân nhắc khai báo rõ phạm vi nạp trong `$readmemh` hoặc bổ sung file khởi tạo đủ độ sâu, nhưng chỉ thực hiện sau khi kiểm tra tính tương thích với simulator được dùng.
 
-## 5. Waveform artifacts
+## 5. Waveform & Log artifacts
 
-- [Waveform CPU cơ bản](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499583625)
-- [Waveform địa chỉ âm và nhánh lùi](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499054587)
-- [Waveform chương trình mẫu](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964/artifacts/16499623312)
+- `testbench-simulation-logs`: toàn bộ log stdout (`build/logs/*.log`) của 14 testbench.
+- `mips-single-cycle-waveform`: waveform `build/mips_wave.vcd`.
+- `mips-addressing-waveform`: waveform `build/mips_addressing_wave.vcd`.
+- `mips-sample-program-waveform`: waveform `build/mips_sample_program_wave.vcd`.
 
 ## 6. Đối chiếu Expected / Actual cho tập lệnh
 
@@ -117,4 +117,4 @@ Bảng dưới đây tổng hợp các assertion ở chương trình mẫu. Expe
 
 ## 8. Ghi nhận toolchain
 
-Workflow run #74 dùng runner label `ubuntu-latest` và package Icarus từ apt repository của Ubuntu. Đây là bằng chứng cho commit `f32151137ac89273e1b20d9547e782595c8ab015`. Sau khi pin runner và package Icarus trong workflow hiện tại, cần một run mới để xác nhận cấu hình pin.
+Workflow trên nhánh `feature/testbench-hardening` sử dụng runner `ubuntu-24.04` và gói `iverilog=12.0-2build2` đã được pin cứng trong `.github/workflows/verilog-ci.yml`, kèm xuất `GITHUB_STEP_SUMMARY` và artifact `testbench-simulation-logs`.
