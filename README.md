@@ -1,4 +1,4 @@
-﻿# Bộ xử lý MIPS 32-bit Single-Cycle (Verilog HDL)
+# Bộ xử lý MIPS 32-bit Single-Cycle (Verilog HDL)
 
 Đồ án nhóm môn **Kiến trúc máy tính**: nghiên cứu, thiết kế và mô phỏng bộ xử lý MIPS 32-bit Single-Cycle bằng ngôn ngữ Verilog HDL.
 
@@ -33,25 +33,24 @@ J-type chỉ trình bày lý thuyết, không hiện thực. Không hỗ trợ p
 - Register File read và Data Memory read: combinational.
 - Register File write và Data Memory write: `posedge clk`.
 - Memory truy cập theo word, địa chỉ word-aligned.
-- Công cụ mô phỏng: nhóm chọn **một** trong hai công cụ ModelSim hoặc QuestaSim và ghi phiên bản sử dụng trong `docs/simulation_guide.md`.
+- CI sử dụng **Icarus Verilog 12.0** (`iverilog` và `vvp`) trên GitHub Actions; môi trường CI được ghi nhận trong `simulation/test_results.md`.
 
 Tên port, mã điều khiển và các quy tắc chi tiết được quy định trong `docs/module_interface.md`.
 
 ## 3. Cấu trúc repository
 
 ```text
-.github/                 GitHub issue/PR templates
+.github/                 GitHub issue/PR templates and CI workflow
 src/                     11 RTL modules
-testbench/               Unit testbenches and CPU testbench
+testbench/               Unit testbenches and CPU testbenches
 program/                 Instruction/data initialization files
 docs/                    Architecture and interface specifications
-report/                  Group report materials
-simulation/              Simulation logs and waveforms
+simulation/              Simulation results and waveform notes
+requirements.md          Toolchain and local build requirements
 README.md
 CONTRIBUTIONS.md         Ownership and task boundaries
 CONTRIBUTING.md          Branch, commit, review rules
 CODE_OF_CONDUCT.md       Team collaboration rules
-CHANGELOG.md
 ```
 
 ## 4. Danh sách module
@@ -67,7 +66,55 @@ CHANGELOG.md
 5. Chạy Testbench trước khi tạo Pull Request.
 6. Không push trực tiếp lên nhánh `main`.
 
-## 6. Quy trình làm việc với Git
+## 6. Build và test
+
+Đọc [requirements.md](requirements.md) trước khi build. Luôn chạy lệnh từ thư mục gốc repository vì các file `$readmemh` dùng đường dẫn tương đối `program/...`.
+
+### Build và chạy một Testbench
+
+```bash
+mkdir -p build
+iverilog -g2012 -Wall -s MIPS_Testbench -o build/mips_tb src/*.v testbench/MIPS_Testbench.v
+vvp build/mips_tb
+```
+
+MIPS_Testbench tạo `build/mips_wave.vcd`. Hai testbench tích hợp khác tạo:
+
+- `build/mips_addressing_wave.vcd`
+- `build/mips_sample_program_wave.vcd`
+
+### Chạy toàn bộ 14 Testbench
+
+```bash
+mkdir -p build
+set -euo pipefail
+
+testbenches=(
+  PC_Testbench
+  Adder_Testbench
+  Sign_Extend_Testbench
+  Branch_Testbench
+  Instruction_Memory_Testbench
+  Register_File_Testbench
+  Data_Memory_Testbench
+  Control_Testbench
+  ALU_Control_Testbench
+  ALU_Testbench
+  Edge_Cases_Testbench
+  MIPS_Testbench
+  MIPS_Addressing_Testbench
+  MIPS_SampleProgram_Testbench
+)
+
+for tb in "${testbenches[@]}"; do
+  iverilog -g2012 -Wall -s "${tb}" -o "build/${tb}" src/*.v "testbench/${tb}.v"
+  vvp "build/${tb}"
+done
+```
+
+Chi tiết từng testbench, working directory và cách mở waveform được mô tả tại [docs/simulation_guide.md](docs/simulation_guide.md).
+
+## 7. Quy trình làm việc với Git
 
 ```bash
 git checkout main
@@ -81,7 +128,7 @@ git push -u origin feature/<your-task>
 
 Sau đó tạo Pull Request trên GitHub. Người review phải kiểm tra giao diện module và kết quả kiểm thử trước khi merge.
 
-## 7. Tài liệu dự án
+## 8. Tài liệu dự án
 
 - [Task ownership](CONTRIBUTIONS.md)
 - [Contribution workflow](CONTRIBUTING.md)
@@ -89,7 +136,16 @@ Sau đó tạo Pull Request trên GitHub. Người review phải kiểm tra giao
 - [Architecture](docs/architecture.md)
 - [Control signals](docs/control_signals.md)
 - [Simulation guide](docs/simulation_guide.md)
+- [Requirements](requirements.md)
+- [Kết quả kiểm thử](simulation/test_results.md)
+- [Chương trình mẫu](program/test_program.mem) và [dữ liệu khởi tạo](program/data_init.mem)
 
-## 8. Trạng thái dự án
+## 9. Trạng thái dự án
 
-Repository đang ở giai đoạn khởi tạo. Các file RTL và Testbench hiện là file khung, chưa phải phần hiện thực hoàn chỉnh. Một module chỉ được xem là hoàn thành khi đã có code, biên dịch thành công và vượt qua các kiểm thử.
+- Đã tích hợp 11 module RTL cho MIPS 32-bit Single-Cycle trong phạm vi 8 lệnh nêu tại Mục 1.
+- Đã có 14 testbench: kiểm thử module, trường hợp biên, kiểm thử tích hợp CPU và chương trình mẫu.
+- GitHub Actions sử dụng Icarus Verilog 12.0 để biên dịch và chạy toàn bộ 14 testbench.
+- HEAD `main` hiện tại `f32151137ac89273e1b20d9547e782595c8ab015` đã được CI run #74 xác nhận thành công; xem [kết quả CI](https://github.com/hoanghay2007-spec/MIPS-Single-Cycle-Verilog/actions/runs/48744341964).
+- Ba waveform tích hợp (chương trình cơ bản, negative addressing/backward branch và chương trình mẫu) được lưu thành artifact riêng trong GitHub Actions.
+
+Kết quả CI là bằng chứng mô phỏng cho các ca kiểm thử đã viết, không thay thế formal verification hoặc kiểm chứng trên mọi chương trình MIPS.

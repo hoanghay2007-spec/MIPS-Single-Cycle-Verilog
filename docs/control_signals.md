@@ -43,10 +43,10 @@ All signal names and widths are defined in `module_interface.md`.
 
 ALU calculates `rs - rt`. When equal, ALU result is zero and `zero=1`.
 
-`pc_src = branch & zero`
+`branch_taken = branch & zero`
 
-`pc_next = pc_src ? branch_target : pc_plus4`
+`next_pc = branch_taken ? branch_target : pc_plus4`
 
 Branch target:
 
-`branch_target = pc_plus4 + (sign_extended << 2)`
+`branch_target = pc_plus4 + (extended_immediate << 2)`
