@@ -47,6 +47,8 @@ program/                 Instruction/data initialization files
 docs/                    Architecture and interface specifications
 simulation/              Simulation results and waveform notes
 requirements.md          Toolchain and local build requirements
+requirements.txt         Python dependency note (no Python packages required)
+run.bat                  Windows script to compile and run all Testbenches
 README.md
 CONTRIBUTIONS.md         Ownership and task boundaries
 CONTRIBUTING.md          Branch, commit, review rules
@@ -114,6 +116,29 @@ done
 
 Chi tiết từng testbench, working directory và cách mở waveform được mô tả tại [docs/simulation_guide.md](docs/simulation_guide.md).
 
+### Chạy trên Windows (PowerShell / VS Code)
+
+Repository có sẵn file `run.bat` để chạy tự động toàn bộ Testbench mà không cần nhập danh sách lệnh dài.
+
+1. Cài **Icarus Verilog 12.0** và bảo đảm hai lệnh `iverilog`, `vvp` đã có trong `PATH`.
+2. Tải ZIP repository và giải nén vào đường dẫn không dấu, ví dụ `D:\\KTMT\\MIPS-Single-Cycle-Verilog`.
+3. Mở thư mục gốc repository bằng VS Code, chọn **Terminal → New Terminal**.
+4. Chạy:
+
+```powershell
+.\\run.bat
+```
+
+Hoặc chạy từ Command Prompt:
+
+```cmd
+run.bat
+```
+
+Script sẽ tự tìm các file `testbench\\*_Testbench.v`, biên dịch từng Testbench cùng các module trong `src\\`, rồi chạy bằng `vvp`. Script dừng khi gặp lỗi compile hoặc simulation. Khi hoàn tất, kiểm tra log từng Testbench để xác nhận các kết quả mong đợi; thông báo hoàn tất không thay thế việc kiểm tra assertion/expected-versus-actual.
+
+**Lưu ý:** Chạy từ thư mục gốc repository để các đường dẫn `$readmemh("program/...")` được phân giải đúng. Tránh đặt project trong đường dẫn có dấu hoặc ký tự đặc biệt vì một số bản build Icarus Verilog trên Windows có thể xử lý đường dẫn Unicode không nhất quán.
+
 ## 7. Quy trình làm việc với Git
 
 ```bash
@@ -136,7 +161,9 @@ Sau đó tạo Pull Request trên GitHub. Người review phải kiểm tra giao
 - [Architecture](docs/architecture.md)
 - [Control signals](docs/control_signals.md)
 - [Simulation guide](docs/simulation_guide.md)
-- [Requirements](requirements.md)
+- [Requirements / toolchain](requirements.md)
+- [Python dependency note](requirements.txt)
+- [Windows test runner](run.bat)
 - [Kết quả kiểm thử](simulation/test_results.md)
 - [Chương trình mẫu](program/test_program.mem) và [dữ liệu khởi tạo](program/data_init.mem)
 
